@@ -1,3 +1,5 @@
+import { lookup } from 'node:dns/promises';
+
 import { Page } from '@playwright/test';
 
 import { expect, test } from '../../fixtures';
@@ -8,6 +10,19 @@ import { signIn } from '../../utils/sign-in';
 // user, so the journeys run in desktop Chromium only, one at a time, each under its own name
 const JOURNEY_PROJECTS = ['chrome', 'edge'];
 let appName: string;
+
+async function gatewayResolves(gateway: string): Promise<boolean> {
+  try {
+    await lookup(gateway);
+    return true;
+  } catch {
+    test.info().annotations.push({
+      type: 'skipped step',
+      description: `Try It Now scenarios not checked: ${gateway} does not resolve from this runner`,
+    });
+    return false;
+  }
+}
 
 async function deleteTestApplication(page: Page): Promise<void> {
   await page.goto('/account/applications');
@@ -100,7 +115,7 @@ test.describe('Signed in', () => {
       // Where a real APIM issued the key, the consumer can call Try It Now with it straight away.
       // The stack, preview and local runs have no gateway, and their keys are made up.
       const gateway = config.apiGatewayHost;
-      if (gateway) {
+      if (gateway && (await gatewayResolves(gateway))) {
         const key = (await page.locator('#subscription-key').innerText()).trim();
         const scenarios = () =>
           page.request.get(`https://${gateway}/amp/try/slc/scenarios`, {
