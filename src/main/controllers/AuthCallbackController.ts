@@ -80,7 +80,7 @@ export default class AuthCallbackController {
 
     let user: EntraUser;
     try {
-      user = await saveEntraUser(claims);
+      user = await saveEntraUser(claims, tokens.idToken);
     } catch (err) {
       logger.error(`Could not save the user  oid=${claims.oid}: ${(err as Error).message}`);
       recordSignInFailure('user_not_saved');
