@@ -109,6 +109,7 @@ export function useDataStore(store: DataStore): void {
  * A ping every 5 minutes keeps each connection in use, well inside that limit.
  */
 export const REDIS_PING_INTERVAL_MS = 300_000;
+export const REDIS_CONNECT_TIMEOUT_MS = 5_000;
 
 export function configureDataStore(redis: RedisOptions): void {
   const { host, port, key, tls } = redis;
@@ -122,8 +123,12 @@ export function configureDataStore(redis: RedisOptions): void {
   const client = createClient({
     url: `${tls ? 'rediss' : 'redis'}://${host}:${port}`,
     password: key || undefined,
-    socket: tls ? { tls: true, servername: host } : {},
+    socket: tls
+      ? { tls: true, servername: host, connectTimeout: REDIS_CONNECT_TIMEOUT_MS }
+      : { connectTimeout: REDIS_CONNECT_TIMEOUT_MS },
     pingInterval: REDIS_PING_INTERVAL_MS,
+    // Fail while disconnected, so a page shows an error rather than waiting for Redis to come back.
+    disableOfflineQueue: true,
   });
 
   client.on('error', error => logger.error(`Redis connection error: ${error.message}`));
