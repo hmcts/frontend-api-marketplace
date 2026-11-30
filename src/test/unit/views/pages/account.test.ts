@@ -98,12 +98,12 @@ describe('Account page', () => {
 
   test('a_listed_request_should_have_no_delete_button_and_the_table_no_action_column', () => {
     const myRequests = [
-      { reference: 'PCR-2026-IPCOC1', type: 'PRODUCTION', submittedOn: '3 September 2026', status: 'Submitted' },
+      { reference: 'AMP-2026-IPCOC1', type: 'PRODUCTION', submittedOn: '3 September 2026', status: 'Submitted' },
     ];
 
     const html = env.render('account.njk', { ...i18n, user, myRequests });
 
-    expect(html).toContain('PCR-2026-IPCOC1');
+    expect(html).toContain('AMP-2026-IPCOC1');
     expect(html).not.toContain('/account/delete-request');
     expect(html).not.toContain('govuk-button--warning');
     expect(html).not.toContain('>Action<');

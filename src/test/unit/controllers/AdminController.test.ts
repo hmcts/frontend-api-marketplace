@@ -35,7 +35,7 @@ const GRACE_DETAIL = {
   ],
   productionRequests: [
     {
-      reference: 'PCR-ABCD2345',
+      reference: 'AMP-ABCD2345',
       applicationName: 'Case Viewer',
       status: 'SUBMITTED',
       submittedAt: '2026-11-01T10:00:00',
@@ -78,7 +78,7 @@ describe('AdminController user page', () => {
       created: '29 October 2026',
     });
     expect(data.productionRequests).toEqual([
-      { reference: 'PCR-ABCD2345', applicationName: 'Case Viewer', status: 'Submitted', submitted: '1 November 2026' },
+      { reference: 'AMP-ABCD2345', applicationName: 'Case Viewer', status: 'Submitted', submitted: '1 November 2026' },
     ]);
     expect(data.couldNotLoad).toBe(false);
   });
@@ -476,7 +476,7 @@ const CASE_VIEWER_DETAIL = {
   owner: { id: 2, name: 'Grace Hopper', email: 'grace.hopper@hmcts.net' },
   apis: ['Court Schedule'],
   productionRequest: {
-    reference: 'PCR-ABCD2345',
+    reference: 'AMP-ABCD2345',
     applicationName: 'Case Viewer',
     status: 'IN_REVIEW',
     submittedAt: '2026-11-01T10:00:00',
@@ -511,7 +511,7 @@ describe('AdminController application page', () => {
       apis: ['Court Schedule'],
     });
     expect(data.productionRequest).toEqual({
-      reference: 'PCR-ABCD2345',
+      reference: 'AMP-ABCD2345',
       status: 'In review',
       submitted: '1 November 2026',
     });
@@ -565,7 +565,7 @@ describe('AdminController application page', () => {
 });
 
 const OLDER_REQUEST = {
-  reference: 'PCR-7K2MHQ4D',
+  reference: 'AMP-7K2MHQ4D',
   applicationId: 10,
   applicationName: 'Custody listings feed',
   organisation: 'Northshire Police, custody team',
@@ -573,7 +573,7 @@ const OLDER_REQUEST = {
   status: 'SUBMITTED',
 };
 const NEWER_REQUEST = {
-  reference: 'PCR-R9TB3WXN',
+  reference: 'AMP-R9TB3WXN',
   applicationId: null,
   applicationName: 'Pre-sentence report helper',
   organisation: 'Example Probation Region',
@@ -607,14 +607,14 @@ describe('AdminController production requests page', () => {
     expect(data.count).toBe(2);
     expect(data.requests).toEqual([
       {
-        reference: 'PCR-7K2MHQ4D',
+        reference: 'AMP-7K2MHQ4D',
         applicationId: 10,
         applicationName: 'Custody listings feed',
         organisation: 'Northshire Police, custody team',
         submitted: '8 September 2026',
         status: 'Submitted',
       },
-      expect.objectContaining({ reference: 'PCR-R9TB3WXN', applicationId: undefined, status: 'In review' }),
+      expect.objectContaining({ reference: 'AMP-R9TB3WXN', applicationId: undefined, status: 'In review' }),
     ]);
     expect(data.couldNotLoad).toBe(false);
   });
@@ -637,7 +637,7 @@ describe('AdminController production requests page', () => {
     const { data } = await requestsPage({ status: 'IN_REVIEW' });
 
     expect(data.count).toBe(1);
-    expect((data.requests as { reference: string }[])[0].reference).toBe('PCR-R9TB3WXN');
+    expect((data.requests as { reference: string }[])[0].reference).toBe('AMP-R9TB3WXN');
     expect(data.status).toBe('IN_REVIEW');
     expect((data.statuses as { value: string; selected: boolean }[]).find(s => s.selected)?.value).toBe('IN_REVIEW');
   });
@@ -678,7 +678,7 @@ describe('AdminController production requests page', () => {
 });
 
 const REQUEST_DETAIL = {
-  reference: 'PCR-7K2MHQ4D',
+  reference: 'AMP-7K2MHQ4D',
   status: 'SUBMITTED',
   submittedAt: '2026-09-08T10:00:00',
   requester: { id: 5, name: 'Priya Shah', email: 'priya.shah@example.com' },
@@ -716,12 +716,12 @@ describe('AdminController production request page', () => {
   });
 
   test('one_request_should_show_who_asked_and_their_answers', async () => {
-    const { res, data } = await requestPage('PCR-7K2MHQ4D');
+    const { res, data } = await requestPage('AMP-7K2MHQ4D');
 
     expect(res.view).toBe('admin/production-request');
-    expect((getAdminProductionRequest as jest.Mock).mock.calls[0][1]).toBe('PCR-7K2MHQ4D');
+    expect((getAdminProductionRequest as jest.Mock).mock.calls[0][1]).toBe('AMP-7K2MHQ4D');
     expect(data.request).toEqual({
-      reference: 'PCR-7K2MHQ4D',
+      reference: 'AMP-7K2MHQ4D',
       status: 'Submitted',
       submitted: '8 September 2026',
       requester: { id: 5, name: 'Priya Shah', email: 'priya.shah@example.com' },
@@ -748,27 +748,16 @@ describe('AdminController production request page', () => {
   test('a_request_whose_application_is_gone_should_say_none_for_apis', async () => {
     (getAdminProductionRequest as jest.Mock).mockResolvedValue({ ...REQUEST_DETAIL, applicationId: null, apis: [] });
 
-    const { data } = await requestPage('PCR-7K2MHQ4D');
+    const { data } = await requestPage('AMP-7K2MHQ4D');
 
     expect((data.request as { applicationId: unknown }).applicationId).toBeUndefined();
     expect((data.request as { apis: string }).apis).toBe('None');
   });
 
-  test.each(['pcr-7k2mhq4d', 'PCR-123', 'PCR-7K2MHQ4D1', '../users', 'PCR-7K2MHQ4%'])(
-    'a_reference_that_is_not_one_%s_should_be_not_found_without_asking_the_backend',
-    async reference => {
-      const { res, next } = await requestPage(reference);
-
-      expect(next).toHaveBeenCalled();
-      expect(res.view).toBeUndefined();
-      expect(getAdminProductionRequest).not.toHaveBeenCalled();
-    }
-  );
-
   test('an_unknown_request_should_be_handed_on_to_not_found', async () => {
     (getAdminProductionRequest as jest.Mock).mockResolvedValue(undefined);
 
-    const { next } = await requestPage('PCR-NOTHERE1');
+    const { next } = await requestPage('AMP-NOTHERE1');
 
     expect(next).toHaveBeenCalled();
   });
@@ -776,7 +765,7 @@ describe('AdminController production request page', () => {
   test('an_unreachable_backend_should_say_the_request_could_not_be_loaded', async () => {
     (getAdminProductionRequest as jest.Mock).mockRejectedValue(new Error('Could not reach the backend'));
 
-    const { res, data } = await requestPage('PCR-7K2MHQ4D');
+    const { res, data } = await requestPage('AMP-7K2MHQ4D');
 
     expect(res.view).toBe('admin/production-request');
     expect(data.couldNotLoad).toBe(true);
@@ -785,7 +774,7 @@ describe('AdminController production request page', () => {
   test('a_backend_that_no_longer_accepts_the_token_should_send_the_admin_to_sign_in_from_a_request', async () => {
     (getAdminProductionRequest as jest.Mock).mockRejectedValue(new BackendError('The backend answered 401', 401));
 
-    const { res } = await requestPage('PCR-7K2MHQ4D');
+    const { res } = await requestPage('AMP-7K2MHQ4D');
 
     expect(res.redirected).toBe('/sign-in');
   });

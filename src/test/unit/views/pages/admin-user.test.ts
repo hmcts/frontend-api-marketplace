@@ -44,7 +44,7 @@ describe('Admin user page', () => {
       applications: [{ name: 'Case Viewer', apis: '2 APIs', created: '29 October 2026' }],
       productionRequests: [
         {
-          reference: 'PCR-ABCD2345',
+          reference: 'AMP-ABCD2345',
           applicationName: 'Case Viewer',
           status: 'Submitted',
           submitted: '1 November 2026',
@@ -56,7 +56,7 @@ describe('Admin user page', () => {
       expect(html).toContain(`>${heading}</th>`);
     }
     expect(html).toContain('2 APIs');
-    expect(html).toContain('<a class="govuk-link" href="/admin/production-requests/PCR-ABCD2345">PCR-ABCD2345</a>');
+    expect(html).toContain('<a class="govuk-link" href="/admin/production-requests/AMP-ABCD2345">AMP-ABCD2345</a>');
     expect(html).not.toMatch(/<a [^>]*>Case Viewer<\/a>/);
     expect(html).not.toContain('This user has not created any applications.');
     expect(html).toContain('<caption class="govuk-table__caption govuk-visually-hidden">Applications</caption>');

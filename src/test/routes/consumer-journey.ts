@@ -476,7 +476,7 @@ describe('Consumer onboarding journey', () => {
       });
 
       const confirmation = await agent.post('/account/production-credentials/check-answers').expect(200);
-      const reference = /id="confirmation-reference">(PCR-[A-Z2-9]{8})</.exec(confirmation.text)?.[1] as string;
+      const reference = /id="confirmation-reference">(AMP-[A-Z2-9]{8})</.exec(confirmation.text)?.[1] as string;
       expect(reference).to.be.a('string');
 
       // The triage answers are read back from the backend rather than the session, so this is

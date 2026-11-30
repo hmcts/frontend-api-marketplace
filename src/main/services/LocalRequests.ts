@@ -32,7 +32,7 @@ export interface StoredRequest {
 const PREFIXES: Record<LocalRequestType, string> = {
   PUBLISH: 'PUB',
   NEW_API: 'NEW',
-  PRODUCTION: 'PCR',
+  PRODUCTION: 'AMP',
 };
 
 const key = (ownerEmail: string) => `requests:${normalise(ownerEmail)}`;
