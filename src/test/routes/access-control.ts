@@ -121,7 +121,7 @@ describe('Access control on the form journeys', () => {
     await agent
       .post('/account/delete-request')
       .type('form')
-      .send({ reference: 'PCR-2026-IPCOC1', type: 'PRODUCTION' })
+      .send({ reference: 'AMP-2026-IPCOC1', type: 'PRODUCTION' })
       .expect(res => expect(res.status).to.equal(404));
   });
 

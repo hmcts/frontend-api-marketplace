@@ -3,7 +3,7 @@ import { describe, expect, test } from '@jest/globals';
 import { env } from '../helpers/nunjucksEnv';
 
 const request = {
-  reference: 'PCR-7K2MHQ4D',
+  reference: 'AMP-7K2MHQ4D',
   status: 'Submitted',
   submitted: '8 September 2026',
   requester: { id: 5, name: 'Priya Shah', email: 'priya.shah@example.com' },
@@ -33,7 +33,7 @@ describe('Admin production request page', () => {
     const html = render();
 
     expect(html).toContain('<span class="govuk-caption-l">Production credentials request</span>');
-    expect(html).toContain('<h1 class="govuk-heading-xl">PCR-7K2MHQ4D</h1>');
+    expect(html).toContain('<h1 class="govuk-heading-xl">AMP-7K2MHQ4D</h1>');
     expect(html).toMatch(/Status: <strong class="govuk-tag govuk-tag--blue"\s+id="request-status">\s*Submitted/);
     expect(html).toContain('Submitted 8 September 2026');
   });

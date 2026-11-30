@@ -29,7 +29,6 @@ const logger = Logger.getLogger('admin');
 const NOT_KNOWN = 'Not known';
 const UNKNOWN_COUNT = '—';
 const ROW_ID = /^[0-9]{1,18}$/;
-const REFERENCE = /^PCR-[A-Z0-9]{8}$/;
 /** Every status a request can hold, in the order a request moves through them. */
 const STATUSES = ['SUBMITTED', 'IN_REVIEW', 'MORE_INFORMATION_NEEDED', 'APPROVED', 'DECLINED'];
 
@@ -317,10 +316,6 @@ export default class AdminController {
     }
 
     const reference = String(req.params.reference);
-    if (!REFERENCE.test(reference)) {
-      next();
-      return;
-    }
 
     let found: AdminProductionRequestDetail | undefined;
     try {

@@ -392,18 +392,18 @@ describe('ApplicationsController', () => {
 
     test('an_application_that_already_has_a_production_request_should_offer_to_show_it', async () => {
       (listProductionRequests as jest.Mock).mockResolvedValueOnce([
-        { reference: 'PCR-ABCD2345', status: 'SUBMITTED', submittedAt: '', clientId: 'client-1' },
+        { reference: 'AMP-ABCD2345', status: 'SUBMITTED', submittedAt: '', clientId: 'client-1' },
       ]);
       const res = mockResponse();
 
       await controller().detail(forId(), res, jest.fn());
 
-      expect(res.data?.productionRequest).toMatchObject({ reference: 'PCR-ABCD2345' });
+      expect(res.data?.productionRequest).toMatchObject({ reference: 'AMP-ABCD2345' });
     });
 
     test('a_request_for_another_application_should_leave_this_one_asking', async () => {
       (listProductionRequests as jest.Mock).mockResolvedValueOnce([
-        { reference: 'PCR-OTHER123', status: 'SUBMITTED', submittedAt: '', clientId: 'someone-elses' },
+        { reference: 'AMP-OTHER123', status: 'SUBMITTED', submittedAt: '', clientId: 'someone-elses' },
       ]);
       const res = mockResponse();
 

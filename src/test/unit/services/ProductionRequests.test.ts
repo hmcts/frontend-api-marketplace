@@ -13,7 +13,7 @@ const mockedRequest = axios.request as jest.MockedFunction<typeof axios.request>
 
 const OWNER: Owner = { oid: 'aaaaaaaa-1111-2222-3333-444444444444', userReference: 'user001', token: 'the-id-token' };
 
-const SUMMARY = { reference: 'PCR-ABCD2345', status: 'SUBMITTED', submittedAt: '2026-10-19T11:00:00' };
+const SUMMARY = { reference: 'AMP-ABCD2345', status: 'SUBMITTED', submittedAt: '2026-10-19T11:00:00' };
 
 const DETAIL = {
   ...SUMMARY,
@@ -60,36 +60,36 @@ describe('ProductionRequests', () => {
   test('reading_one_should_name_it_in_the_path', async () => {
     mockedRequest.mockResolvedValue({ data: DETAIL });
 
-    expect(await getProductionRequest(OWNER, 'PCR-ABCD2345')).toEqual(DETAIL);
+    expect(await getProductionRequest(OWNER, 'AMP-ABCD2345')).toEqual(DETAIL);
 
     const [sent] = mockedRequest.mock.calls[0];
-    expect(sent).toMatchObject({ method: 'GET', url: '/production-requests/PCR-ABCD2345' });
+    expect(sent).toMatchObject({ method: 'GET', url: '/production-requests/AMP-ABCD2345' });
   });
 
   test('a_reference_with_a_slash_should_be_escaped_rather_than_pasted_into_the_path', async () => {
     mockedRequest.mockResolvedValue({ data: DETAIL });
 
-    await getProductionRequest(OWNER, 'PCR/2026 X');
+    await getProductionRequest(OWNER, 'AMP/2026 X');
 
-    expect(mockedRequest.mock.calls[0][0]).toMatchObject({ url: '/production-requests/PCR%2F2026%20X' });
+    expect(mockedRequest.mock.calls[0][0]).toMatchObject({ url: '/production-requests/AMP%2F2026%20X' });
   });
 
   test('a_reference_that_is_not_this_users_should_come_back_as_nothing', async () => {
-    mockedRequest.mockRejectedValue(answered(404, 'No request with reference PCR-SOMEONE1.'));
+    mockedRequest.mockRejectedValue(answered(404, 'No request with reference AMP-SOMEONE1.'));
 
-    expect(await getProductionRequest(OWNER, 'PCR-SOMEONE1')).toBeUndefined();
+    expect(await getProductionRequest(OWNER, 'AMP-SOMEONE1')).toBeUndefined();
   });
 
   test('any_other_refusal_should_be_raised_rather_than_read_as_not_found', async () => {
     mockedRequest.mockRejectedValue(answered(500, 'Something broke.'));
 
-    await expect(getProductionRequest(OWNER, 'PCR-ABCD2345')).rejects.toThrow('Something broke.');
+    await expect(getProductionRequest(OWNER, 'AMP-ABCD2345')).rejects.toThrow('Something broke.');
   });
 
   test('an_unreachable_backend_should_be_raised_when_reading_one', async () => {
     mockedRequest.mockRejectedValue(new Error('connect ECONNREFUSED'));
 
-    await expect(getProductionRequest(OWNER, 'PCR-ABCD2345')).rejects.toThrow('Could not reach the backend');
+    await expect(getProductionRequest(OWNER, 'AMP-ABCD2345')).rejects.toThrow('Could not reach the backend');
   });
 
   test('submitting_should_post_the_answers_and_return_the_reference', async () => {

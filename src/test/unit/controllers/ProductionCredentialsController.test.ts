@@ -24,7 +24,7 @@ const {
 } = require('../../../main/services/ProductionRequests');
 
 const STORED = {
-  reference: 'PCR-ABCD2345',
+  reference: 'AMP-ABCD2345',
   status: 'SUBMITTED',
   submittedAt: '2026-10-19T11:00:00',
   applicationName: 'Tracker',
@@ -97,7 +97,7 @@ describe('ProductionCredentialsController', () => {
       expect(res.redirected).toBe('/sign-in');
     }
     const res = mockResponse();
-    await controller().view(anonymous({ params: { reference: 'PCR-X' } }), res, jest.fn());
+    await controller().view(anonymous({ params: { reference: 'AMP-X' } }), res, jest.fn());
     expect(res.redirected).toBe('/sign-in');
   });
 
@@ -193,7 +193,7 @@ describe('ProductionCredentialsController', () => {
   });
 
   describe('one request per application', () => {
-    const EXISTING = { reference: 'PCR-ABCD2345', status: 'SUBMITTED', submittedAt: '', clientId: 'client-1' };
+    const EXISTING = { reference: 'AMP-ABCD2345', status: 'SUBMITTED', submittedAt: '', clientId: 'client-1' };
 
     test('an_application_that_already_has_a_request_should_not_be_offered', async () => {
       (listProductionRequests as jest.Mock).mockResolvedValue([EXISTING]);
@@ -384,7 +384,7 @@ describe('ProductionCredentialsController', () => {
     await controller().submit(req, res);
 
     expect(res.view).toBe('production-credentials/confirmation');
-    expect(res.data?.reference).toBe('PCR-ABCD2345');
+    expect(res.data?.reference).toBe('AMP-ABCD2345');
     expect(req.session.productionDraft).toBeUndefined();
     expect(await LocalRequests.listLocalRequests(LOCAL_USER.email)).toHaveLength(0);
   });
@@ -457,15 +457,15 @@ describe('ProductionCredentialsController', () => {
     const res = mockResponse();
     const next = jest.fn();
 
-    await controller().view(asUser({ params: { reference: 'PCR-ABCD2345' } }), res, next);
+    await controller().view(asUser({ params: { reference: 'AMP-ABCD2345' } }), res, next);
     expect(res.view).toBe('production-credentials/view');
     expect(res.data?.status).toBe('Submitted');
 
     // The backend answers 404 for a reference that is not this user's, and for one that
     // does not exist. Both arrive here as undefined and fall through to not found.
     (getProductionRequest as jest.Mock).mockResolvedValue(undefined);
-    await controller().view(asUser({ params: { reference: 'PCR-SOMEONE1' } }), mockResponse(), next);
-    await controller().view(asUser({ params: { reference: 'PCR-00000000' } }), mockResponse(), next);
+    await controller().view(asUser({ params: { reference: 'AMP-SOMEONE1' } }), mockResponse(), next);
+    await controller().view(asUser({ params: { reference: 'AMP-00000000' } }), mockResponse(), next);
     expect(next).toHaveBeenCalledTimes(2);
   });
 
@@ -473,7 +473,7 @@ describe('ProductionCredentialsController', () => {
     (getProductionRequest as jest.Mock).mockResolvedValue(STORED);
     const res = mockResponse();
 
-    await controller().view(asUser({ params: { reference: 'PCR-ABCD2345' } }), res, jest.fn());
+    await controller().view(asUser({ params: { reference: 'AMP-ABCD2345' } }), res, jest.fn());
 
     const rows = res.data?.rows as { key: string; value: string }[];
     const valueFor = (key: string) => rows.find(row => row.key === key)?.value;
@@ -490,7 +490,7 @@ describe('ProductionCredentialsController', () => {
     (getProductionRequest as jest.Mock).mockResolvedValue(TRIAGED);
     const res = mockResponse();
 
-    await controller().view(asUser({ params: { reference: 'PCR-ABCD2345' } }), res, jest.fn());
+    await controller().view(asUser({ params: { reference: 'AMP-ABCD2345' } }), res, jest.fn());
 
     const rows = res.data?.rows as { key: string; value: string }[];
     const valueFor = (key: string) => rows.find(row => row.key === key)?.value;
@@ -509,7 +509,7 @@ describe('ProductionCredentialsController', () => {
     (getProductionRequest as jest.Mock).mockResolvedValue(STORED);
     const res = mockResponse();
 
-    await controller().view(asUser({ params: { reference: 'PCR-ABCD2345' } }), res, jest.fn());
+    await controller().view(asUser({ params: { reference: 'AMP-ABCD2345' } }), res, jest.fn());
 
     const keys = (res.data?.rows as { key: string }[]).map(row => row.key);
     expect(keys).not.toContain('Organisation');
@@ -521,7 +521,7 @@ describe('ProductionCredentialsController', () => {
     (getProductionRequest as jest.Mock).mockResolvedValue({ ...STORED, proposedOutputs: undefined });
     const res = mockResponse();
 
-    await controller().view(asUser({ params: { reference: 'PCR-ABCD2345' } }), res, jest.fn());
+    await controller().view(asUser({ params: { reference: 'AMP-ABCD2345' } }), res, jest.fn());
 
     expect(JSON.stringify(res.data?.rows)).not.toContain('Proposed outputs');
   });

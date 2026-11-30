@@ -212,7 +212,7 @@ export function stubMarketplace(knownUsers: () => Map<string, number>): {
     for (let character = 0; character < 8; character++) {
       suffix += REFERENCE_ALPHABET[crypto.randomInt(REFERENCE_ALPHABET.length)];
     }
-    return `PCR-${suffix}`;
+    return `AMP-${suffix}`;
   }
 
   function submitProductionRequest(user: string, body: string, json: Json): void {
