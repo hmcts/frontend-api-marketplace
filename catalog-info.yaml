@@ -9,8 +9,8 @@ metadata:
   tags:
     - nodejs
   links:
-    - url: https://hmcts-reform.slack.com/app_redirect?channel=api-marketplace-tech
-      title: "#api-marketplace-tech on Slack"
+    - url: https://hmcts-reform.slack.com/app_redirect?channel=amp-ci-alerts
+      title: "#amp-ci-alerts on Slack"
       icon: chat
 spec:
   type: service
