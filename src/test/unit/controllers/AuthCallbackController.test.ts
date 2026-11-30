@@ -2,12 +2,15 @@ import AuthCallbackController from '../../../main/controllers/AuthCallbackContro
 import { MemoryStore, useDataStore } from '../../../main/modules/store';
 import { AMP_ADMIN } from '../../../main/services/AdminRole';
 import { newPkce } from '../../../main/services/Entra';
-import { recordSignInFailure } from '../../../main/services/SecurityEvents';
+import { recordSignInFailure, recordSignInSuccess } from '../../../main/services/SecurityEvents';
 import { ADA, StubEntra, codeFor, startStubEntra } from '../../stubs/entra';
 import { anonymous } from '../helpers/consumer';
 import { mockResponse } from '../mocks/mockResponse';
 
-jest.mock('../../../main/services/SecurityEvents', () => ({ recordSignInFailure: jest.fn() }));
+jest.mock('../../../main/services/SecurityEvents', () => ({
+  recordSignInFailure: jest.fn(),
+  recordSignInSuccess: jest.fn(),
+}));
 
 const PKCE = newPkce();
 const STARTED = { state: 'the-state', nonce: 'the-nonce', codeVerifier: PKCE.verifier };
@@ -35,6 +38,7 @@ describe('AuthCallbackController', () => {
   beforeEach(() => {
     useDataStore(new MemoryStore());
     jest.mocked(recordSignInFailure).mockClear();
+    jest.mocked(recordSignInSuccess).mockClear();
   });
   afterEach(() => entra.reset());
 
@@ -43,6 +47,7 @@ describe('AuthCallbackController', () => {
 
     expect(res.redirected).toBe('/account');
     expect(recordSignInFailure).not.toHaveBeenCalled();
+    expect(recordSignInSuccess).toHaveBeenCalledWith('consumer');
     expect(req.session.user).toEqual({
       id: entra.savedUsers.get(ADA.oid)?.id,
       userReference: `user${String(entra.savedUsers.get(ADA.oid)?.id).padStart(3, '0')}`,
@@ -58,6 +63,7 @@ describe('AuthCallbackController', () => {
     const { req } = await callback();
 
     expect(req.session.user?.roles).toEqual([AMP_ADMIN]);
+    expect(recordSignInSuccess).toHaveBeenCalledWith('admin');
     expect(req.session.idToken).toBeDefined();
   });
 
@@ -113,6 +119,7 @@ describe('AuthCallbackController', () => {
     expect(res.data?.problem).toBe('unavailable');
     expect(req.session.user).toBeUndefined();
     expect(recordSignInFailure).toHaveBeenCalledWith('user_not_saved');
+    expect(recordSignInSuccess).not.toHaveBeenCalled();
   });
 
   test('a_code_brought_back_to_a_session_with_another_verifier_should_not_sign_anyone_in', async () => {
