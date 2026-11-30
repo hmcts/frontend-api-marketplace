@@ -225,7 +225,15 @@ export async function startStubEntra(): Promise<StubEntra> {
       if (failSavesWith) {
         return json(failSavesWith, { message: 'Stub told to fail' });
       }
-      const { objectId, email, name } = JSON.parse(await bodyOf(req));
+      const claims = await verifiedClaims(req.headers.authorization);
+      if (!claims) {
+        return json(401, { error: 'A verified token is required.' });
+      }
+      const objectId = claims.oid as string;
+      const email = ((claims.email as string | undefined) ?? (claims.emails as string[] | undefined)?.[0] ?? '')
+        .trim()
+        .toLowerCase();
+      const name = (claims.name as string | undefined) ?? '';
       const user = { id: savedUsers.get(objectId)?.id ?? savedUsers.size + 1, email, name };
       savedUsers.set(objectId, user);
       const now = new Date().toISOString();

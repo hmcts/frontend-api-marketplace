@@ -1,6 +1,7 @@
 import axios from 'axios';
 import config from 'config';
 
+import { authHeaders } from './BackendAuth';
 import { EntraClaims } from './Entra';
 import { normalise } from './Profiles';
 
@@ -19,7 +20,7 @@ export interface EntraUser {
 }
 
 /** POST /session: upserts the signed-in user in the backend; rejects if it cannot be reached or refuses. */
-export async function saveEntraUser(claims: EntraClaims): Promise<EntraUser> {
+export async function saveEntraUser(claims: EntraClaims, idToken: string): Promise<EntraUser> {
   const backendUrl = process.env.API_URL || config.get<string>('backend.url');
 
   try {
@@ -30,7 +31,7 @@ export async function saveEntraUser(claims: EntraClaims): Promise<EntraUser> {
         email: normalise(claims.email ?? ''),
         name: (claims.name ?? '').trim().slice(0, NAME_MAX_LENGTH),
       },
-      { timeout: 5000 }
+      { timeout: 5000, headers: authHeaders(idToken) }
     );
     return response.data;
   } catch (error) {
