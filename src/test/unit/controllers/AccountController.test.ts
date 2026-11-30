@@ -1,4 +1,5 @@
 import AccountController from '../../../main/controllers/AccountController';
+import { BackendError } from '../../../main/services/Applications';
 import { mockRequest } from '../mocks/mockRequest';
 import { mockResponse } from '../mocks/mockResponse';
 
@@ -136,6 +137,17 @@ describe('AccountController', () => {
       const listed = res.data?.myRequests as { reference: string }[];
       expect(listed.map(item => item.reference)).toEqual(['AMP-ABCD2345']);
       expect(listed.map(item => item.reference)).not.toContain(stale.reference);
+    });
+
+    test('a_token_the_backend_refuses_should_send_the_user_to_sign_in', async () => {
+      (listProductionRequests as jest.Mock).mockRejectedValue(new BackendError('The backend answered 401', 401));
+      const res = mockResponse();
+      const req = mockRequest({ account: content }, { user: user as never });
+
+      await new AccountController().get(req, res);
+
+      expect(res.redirected).toBe('/sign-in');
+      expect(req.session.user).toBeUndefined();
     });
 
     test('a_backend_that_cannot_list_production_requests_should_say_so', async () => {

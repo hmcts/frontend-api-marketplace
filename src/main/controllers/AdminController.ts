@@ -3,6 +3,7 @@ import { NextFunction, Response } from 'express';
 
 import { AppRequest } from '../interfaces/AppRequest';
 import { Logger } from '../modules/logging';
+import { signInAgain } from '../modules/session';
 import {
   AdminApplicationDetail,
   AdminApplicationOwner,
@@ -393,10 +394,6 @@ function owner(req: AppRequest): Owner {
 
 function tokenRefused(error: unknown): boolean {
   return error instanceof BackendError && error.status === 401;
-}
-
-function signInAgain(req: AppRequest, res: Response): void {
-  req.session.destroy(() => res.redirect('/sign-in'));
 }
 
 function sentenceCase(value?: string): string {

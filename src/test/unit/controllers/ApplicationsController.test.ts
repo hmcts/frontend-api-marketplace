@@ -140,6 +140,17 @@ describe('ApplicationsController', () => {
       expect(res.view).toBe('applications/unavailable');
     });
 
+    test('a_token_the_backend_refuses_should_sign_the_user_out_and_send_them_to_sign_in', async () => {
+      Applications.listApplications.mockRejectedValue(new BackendError('The backend answered 401', 401));
+      const res = mockResponse();
+      const req = asUser();
+
+      await controller().list(req, res);
+
+      expect(res.redirected).toBe('/sign-in');
+      expect(req.session.user).toBeUndefined();
+    });
+
     test('a_user_the_backend_does_not_know_should_be_signed_out_and_sent_to_sign_in', async () => {
       Applications.listApplications.mockRejectedValue(new BackendError('Sign in again.', 404));
       const res = mockResponse();

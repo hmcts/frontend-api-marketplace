@@ -3,8 +3,8 @@ import { Response } from 'express';
 
 import { AppRequest } from '../interfaces/AppRequest';
 import { Logger } from '../modules/logging';
-import { requireSignIn } from '../modules/session';
-import { ownerOf } from '../services/Applications';
+import { requireSignIn, signInAgain } from '../modules/session';
+import { BackendError, ownerOf } from '../services/Applications';
 import { formatDate } from '../services/Dates';
 import { listLocalRequests, statusText } from '../services/LocalRequests';
 import { listProductionRequests } from '../services/ProductionRequests';
@@ -25,7 +25,13 @@ export default class AccountController {
 
     const user = req.session.user as SignedInUser;
     const result = user.local ? { ok: true, requests: [] } : await getRequestsFor(req.session.idToken);
-    const production = await this.productionRequests(user, req.session.idToken);
+    let production;
+    try {
+      production = await this.productionRequests(user, req.session.idToken);
+    } catch {
+      signInAgain(req, res);
+      return;
+    }
     const local = (await listLocalRequests(user.email)).filter(request => request.type !== 'PRODUCTION');
     const requests: Row[] = [
       ...result.requests,
@@ -59,6 +65,9 @@ export default class AccountController {
     try {
       return { ok: true, requests: await listProductionRequests(ownerOf(user, token)) };
     } catch (error) {
+      if (error instanceof BackendError && error.signInAgain) {
+        throw error;
+      }
       logger.error(`Could not list production requests: ${(error as Error).message}`);
       return { ok: false, requests: [] };
     }

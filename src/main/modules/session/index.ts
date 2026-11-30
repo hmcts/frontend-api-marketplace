@@ -79,6 +79,11 @@ export class Session {
   }
 }
 
+/** Ends the session and sends the browser to sign in, for a session the backend no longer accepts. */
+export function signInAgain(req: AppRequest, res: Response): void {
+  req.session.destroy(() => res.redirect('/sign-in'));
+}
+
 export function requireSignIn(req: AppRequest, res: Response): boolean {
   if (req.session?.user && req.session.idToken) {
     return true;

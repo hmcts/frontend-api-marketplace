@@ -56,6 +56,15 @@ function answer(routes: Record<string, () => Promise<never>>) {
 const call = (index: number) =>
   request.mock.calls[index][0] as { method?: string; url?: string; data: Record<string, string>; headers?: unknown };
 
+describe('BackendError', () => {
+  test('a_refused_token_or_an_unknown_user_should_mean_sign_in_again', () => {
+    expect(new BackendError('The backend answered 401', 401).signInAgain).toBe(true);
+    expect(new BackendError('Sign in again.', 404).signInAgain).toBe(true);
+    expect(new BackendError('No application with client id x.', 404).signInAgain).toBe(false);
+    expect(new BackendError('The backend answered 503', 503).signInAgain).toBe(false);
+  });
+});
+
 describe('Applications', () => {
   beforeEach(() => {
     request.mockReset();

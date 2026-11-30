@@ -3,7 +3,7 @@ import { NextFunction, Response } from 'express';
 
 import { AppRequest } from '../interfaces/AppRequest';
 import { Logger } from '../modules/logging';
-import { requireSignIn, takeNotice } from '../modules/session';
+import { requireSignIn, signInAgain, takeNotice } from '../modules/session';
 import { CatalogueApi, getCatalogueApis, includingSubscribed } from '../services/ApiCatalogue';
 import { instructionsFor } from '../services/ApiInstructions';
 import {
@@ -421,7 +421,7 @@ export default class ApplicationsController {
 
   private backendFailed(req: AppRequest, res: Response, error: unknown): void {
     if (error instanceof BackendError && error.signInAgain) {
-      req.session.destroy(() => res.redirect('/sign-in'));
+      signInAgain(req, res);
       return;
     }
     logger.error(`Applications backend call failed: ${(error as Error).message}`);

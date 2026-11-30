@@ -246,6 +246,17 @@ describe('ProductionCredentialsController', () => {
       expect(res.data?.error).toBe('Tracker already has a production access request.');
     });
 
+    test('a_token_the_backend_refuses_should_send_the_user_to_sign_in', async () => {
+      (submitProductionRequest as jest.Mock).mockRejectedValue(new BackendError('The backend answered 401', 401));
+      const res = mockResponse();
+      const req = asUser({ session: { productionDraft: answers(applicationId) } });
+
+      await controller().submit(req, res);
+
+      expect(res.redirected).toBe('/sign-in');
+      expect(req.session.user).toBeUndefined();
+    });
+
     test('a_backend_that_is_down_should_still_invite_a_retry', async () => {
       (submitProductionRequest as jest.Mock).mockRejectedValue(new BackendError('Could not reach the backend'));
       const res = mockResponse();
@@ -467,6 +478,17 @@ describe('ProductionCredentialsController', () => {
     await controller().view(asUser({ params: { reference: 'AMP-SOMEONE1' } }), mockResponse(), next);
     await controller().view(asUser({ params: { reference: 'AMP-00000000' } }), mockResponse(), next);
     expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  test('a_request_page_whose_token_the_backend_refuses_should_send_the_user_to_sign_in', async () => {
+    (getProductionRequest as jest.Mock).mockRejectedValue(new BackendError('The backend answered 401', 401));
+    const res = mockResponse();
+    const req = asUser({ params: { reference: 'AMP-ABCD2345' } });
+
+    await controller().view(req, res, jest.fn());
+
+    expect(res.redirected).toBe('/sign-in');
+    expect(req.session.user).toBeUndefined();
   });
 
   test('the_request_page_should_show_the_answers_as_check_answers_did', async () => {

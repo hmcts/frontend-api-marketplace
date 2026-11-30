@@ -3,7 +3,7 @@ import { NextFunction, Response } from 'express';
 
 import { AppRequest } from '../interfaces/AppRequest';
 import { Logger } from '../modules/logging';
-import { requireSignIn } from '../modules/session';
+import { requireSignIn, signInAgain } from '../modules/session';
 import { Application, BackendError, listApplications, ownerOf } from '../services/Applications';
 import { statusText } from '../services/LocalRequests';
 import { sendEmail } from '../services/Notify';
@@ -146,6 +146,10 @@ export default class ProductionCredentialsController {
       delete req.session.productionDraft;
       req.session.save(() => res.render('production-credentials/confirmation', { reference: request.reference }));
     } catch (error) {
+      if (error instanceof BackendError && error.signInAgain) {
+        signInAgain(req, res);
+        return;
+      }
       logger.error(`Production credentials request could not be stored: ${(error as Error).message}`);
       // Inviting a retry would send them round a loop that cannot end.
       const duplicate = error instanceof BackendError && error.status === 409;
@@ -167,7 +171,16 @@ export default class ProductionCredentialsController {
 
     const user = req.session.user as SignedInUser;
     const token = req.session.idToken;
-    const request = await getProductionRequest(ownerOf(user, token), String(req.params.reference));
+    let request;
+    try {
+      request = await getProductionRequest(ownerOf(user, token), String(req.params.reference));
+    } catch (error) {
+      if (error instanceof BackendError && error.signInAgain) {
+        signInAgain(req, res);
+        return;
+      }
+      throw error;
+    }
 
     if (!request) {
       next();

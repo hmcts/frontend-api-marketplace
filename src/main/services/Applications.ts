@@ -69,7 +69,7 @@ export class BackendError extends Error {
   }
 
   get signInAgain(): boolean {
-    return this.status === 404 && /sign in again/i.test(this.message);
+    return this.status === 401 || (this.status === 404 && /sign in again/i.test(this.message));
   }
 }
 
