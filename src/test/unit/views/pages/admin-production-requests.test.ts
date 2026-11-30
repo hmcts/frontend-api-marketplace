@@ -3,7 +3,7 @@ import { describe, expect, test } from '@jest/globals';
 import { env } from '../helpers/nunjucksEnv';
 
 const row = {
-  reference: 'PCR-7K2MHQ4D',
+  reference: 'AMP-7K2MHQ4D',
   applicationId: 10,
   applicationName: 'Custody <listings> feed',
   organisation: 'Northshire Police, custody team',
@@ -51,7 +51,7 @@ describe('Admin production requests page', () => {
   test('the_reference_and_application_should_link_to_their_pages_escaped', () => {
     const html = render();
 
-    expect(html).toContain('<a class="govuk-link" href="/admin/production-requests/PCR-7K2MHQ4D">PCR-7K2MHQ4D</a>');
+    expect(html).toContain('<a class="govuk-link" href="/admin/production-requests/AMP-7K2MHQ4D">AMP-7K2MHQ4D</a>');
     expect(html).toContain('<a class="govuk-link" href="/admin/applications/10">Custody &lt;listings&gt; feed</a>');
   });
 

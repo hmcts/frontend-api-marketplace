@@ -227,13 +227,13 @@ describe('The production requests pages', () => {
     const agent = await signedInAs(USER);
 
     await agent.get('/admin/production-requests').expect(res => expect(res.status).to.equal(404));
-    await agent.get('/admin/production-requests/PCR-ABCD2345').expect(res => expect(res.status).to.equal(404));
+    await agent.get('/admin/production-requests/AMP-ABCD2345').expect(res => expect(res.status).to.equal(404));
   });
 
   test('an_unknown_production_request_should_be_not_found', async () => {
     const agent = await signedInAs(ADMIN);
 
-    await agent.get('/admin/production-requests/PCR-NOTHERE1').expect(res => expect(res.status).to.equal(404));
+    await agent.get('/admin/production-requests/AMP-NOTHERE1').expect(res => expect(res.status).to.equal(404));
   });
 
   test('a_signed_out_visitor_should_be_sent_to_sign_in_from_the_production_requests_page', async () => {
