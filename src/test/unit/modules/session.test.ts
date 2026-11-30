@@ -53,6 +53,14 @@ describe('Session', () => {
     expect((createClient as jest.Mock).mock.calls[0][0].pingInterval).toBe(300_000);
   });
 
+  test('a_redis_that_is_down_should_fail_session_reads_quickly_rather_than_queue_them', () => {
+    enable(withRedis);
+
+    const options = (createClient as jest.Mock).mock.calls[0][0];
+    expect(options.disableOfflineQueue).toBe(true);
+    expect(options.socket.connectTimeout).toBe(5_000);
+  });
+
   test('tls_should_be_optional_so_a_local_redis_can_be_used', () => {
     enable({ host: '127.0.0.1', port: '6379', key: '', tls: false });
 

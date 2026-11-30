@@ -77,6 +77,21 @@ describe('Entra', () => {
   });
 
   describe('signing in', () => {
+    test('calls_to_entra_should_give_up_rather_than_wait_on_a_slow_tenant', async () => {
+      const fetchSpy = jest.spyOn(global, 'fetch');
+      try {
+        const pkce = newPkce();
+        await exchangeCodeForTokens(codeFor(ADA, 'n1', pkce.challenge), pkce.verifier);
+
+        expect(fetchSpy.mock.calls.length).toBeGreaterThan(0);
+        for (const [, init] of fetchSpy.mock.calls) {
+          expect(init?.signal).toBeInstanceOf(AbortSignal);
+        }
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    });
+
     test('a_code_exchanged_with_its_verifier_should_be_answered_with_a_token', async () => {
       const pkce = newPkce();
 

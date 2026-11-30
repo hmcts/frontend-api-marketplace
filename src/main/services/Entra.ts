@@ -4,6 +4,9 @@ import { JWTPayload, JWTVerifyGetKey, createRemoteJWKSet, decodeJwt, jwtVerify }
 
 import { entraConfig } from '../modules/entra/config';
 
+// A slow Entra fails the request quickly, so the caller can ask the user to sign in again.
+const ENTRA_TIMEOUT_MS = 5_000;
+
 /**
  * Everything that talks to Microsoft Entra External ID, kept away from the routing.
  *
@@ -173,6 +176,7 @@ export async function refreshTokens(refreshToken: string): Promise<ExchangedToke
 async function tokensFrom(grant: Record<string, string>): Promise<ExchangedTokens> {
   const response = await fetch(entraConfig.tokenEndpoint, {
     method: 'POST',
+    signal: AbortSignal.timeout(ENTRA_TIMEOUT_MS),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: entraConfig.clientId,
@@ -264,7 +268,7 @@ function tenant(): Promise<Tenant> {
 
 async function fetchTenant(): Promise<Tenant> {
   const endpoint = entraConfig.discoveryEndpoint;
-  const response = await fetch(endpoint);
+  const response = await fetch(endpoint, { signal: AbortSignal.timeout(ENTRA_TIMEOUT_MS) });
 
   if (!response.ok) {
     throw new Error(`discovery failed: ${response.status} from ${endpoint}`);
