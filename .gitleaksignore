@@ -1,0 +1,3 @@
+# Reviewed false positives: Azure subscription and tenant IDs, Notify template IDs and test-only values.
+31783912f941b8245d79a5237065677d1af17a2d:docs/running-locally-with-entra.md:generic-api-key:12
+d62391d7d614bc3e066ae5304c4052040f5a5d10:src/test/unit/services/Applications.test.ts:generic-api-key:108
