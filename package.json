@@ -79,7 +79,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@babel/core": "7.29.13",
     "@babel/plugin-proposal-decorators": "7.29.7",
     "@babel/preset-env": "7.29.14",
