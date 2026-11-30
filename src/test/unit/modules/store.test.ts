@@ -71,4 +71,13 @@ describe('configureDataStore', () => {
 
     expect(jest.mocked(createClient).mock.calls[0][0]).toMatchObject({ pingInterval: 300_000 });
   });
+
+  test('a_redis_that_is_down_should_fail_commands_quickly_rather_than_queue_them', () => {
+    configureDataStore({ host: 'apim.redis.cache.windows.net', port: '6380', key: 'a-key', tls: true });
+
+    expect(jest.mocked(createClient).mock.calls[0][0]).toMatchObject({
+      disableOfflineQueue: true,
+      socket: { connectTimeout: 5_000 },
+    });
+  });
 });

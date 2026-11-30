@@ -7,7 +7,7 @@ import { createClient } from 'redis';
 
 import { AppRequest } from '../../interfaces/AppRequest';
 import { Logger } from '../logging';
-import { REDIS_PING_INTERVAL_MS } from '../store';
+import { REDIS_CONNECT_TIMEOUT_MS, REDIS_PING_INTERVAL_MS } from '../store';
 
 const logger = Logger.getLogger('session');
 
@@ -57,8 +57,12 @@ export class Session {
     const client = createClient({
       url: `${tls ? 'rediss' : 'redis'}://${host}:${port}`,
       password: key || undefined,
-      socket: tls ? { tls: true, servername: host } : {},
+      socket: tls
+        ? { tls: true, servername: host, connectTimeout: REDIS_CONNECT_TIMEOUT_MS }
+        : { connectTimeout: REDIS_CONNECT_TIMEOUT_MS },
       pingInterval: REDIS_PING_INTERVAL_MS,
+      // Fail while disconnected, so a page shows an error rather than waiting for Redis to come back.
+      disableOfflineQueue: true,
     });
 
     client.on('error', error => logger.error(`Redis connection error: ${error.message}`));
