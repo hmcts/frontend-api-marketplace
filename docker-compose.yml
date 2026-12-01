@@ -8,8 +8,6 @@ services:
         - http_proxy
         - https_proxy
         - no_proxy
-        - PUPPETEER_SKIP_DOWNLOAD=true
-        - PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
     # Shares the mock's network, so the browser and this server both reach it at localhost:4600
     network_mode: service:entra-mock
     environment:
