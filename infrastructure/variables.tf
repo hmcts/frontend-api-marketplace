@@ -17,7 +17,7 @@ variable "common_tags" {
 }
 
 variable "team_contact" {
-  default = "#api-marketplace-tech"
+  default = "#amp-ci-alerts"
 }
 
 variable "vault_name" {
