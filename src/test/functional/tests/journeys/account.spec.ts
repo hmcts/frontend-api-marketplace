@@ -35,12 +35,19 @@ async function deleteTestApplication(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Yes, delete application' }).click();
 }
 
-async function createTestApplication(page: Page, api?: string): Promise<void> {
+/** Chooses the API with that short code, or the first `api` APIs listed when given a number. */
+async function createTestApplication(page: Page, api: string | number = 1): Promise<void> {
   await page.goto('/account/applications/new/details');
   await page.getByLabel('What is your application name?').fill(appName);
   await page.getByRole('button', { name: 'Continue' }).click();
   const apis = page.locator('input[name="apis"]');
-  await (api ? apis.and(page.locator(`[value="${api}"]`)) : apis.first()).check();
+  if (typeof api === 'string') {
+    await apis.and(page.locator(`[value="${api}"]`)).check();
+  } else {
+    for (let i = 0; i < api; i++) {
+      await apis.nth(i).check();
+    }
+  }
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Create application' }).click();
 }
@@ -128,6 +135,39 @@ test.describe('Signed in', () => {
         expect(Array.isArray(body.scenarios)).toBe(true);
         expect(body.description).toContain('no Common Platform data is reachable');
       }
+    }
+  );
+
+  test(
+    'access_to_an_application_with_two_apis_should_finish_being_set_up_however_often_access_is_checked',
+    { tag: '@AMP-1491' },
+    async ({ page }) => {
+      // Entra can take a couple of minutes to accept the role grants for a new application
+      test.setTimeout(5 * 60_000);
+      await createTestApplication(page, 2);
+      await page.goto('/account/applications');
+      await page.getByRole('link', { name: appName }).click();
+
+      await expect
+        .poll(
+          async () => {
+            if ((await page.locator('#access-granted').count()) > 0) {
+              return true;
+            }
+            // The page's own retries remove the button once access is set up; a reload then shows it.
+            const checkAccess = page.locator('#check-access');
+            if (await checkAccess.isVisible()) {
+              await checkAccess.click();
+            } else {
+              await page.reload();
+            }
+            await page.waitForLoadState();
+            return (await page.locator('#access-granted').count()) > 0;
+          },
+          { timeout: 4 * 60_000, intervals: [15_000] }
+        )
+        .toBe(true);
+      await expect(page.locator('#access-granted')).toHaveText('Set up');
     }
   );
 
