@@ -22,25 +22,25 @@ describe('The admin tab', () => {
   beforeEach(() => stubEntra().admins.add(ADMIN.oid));
   afterEach(() => stubEntra().reset());
 
-  test('an_admin_should_see_the_admin_tab', async () => {
+  test('an_admin_should_see_the_admin_tab @AMP-1424', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/').expect(res => expect(res.text).to.contain('href="/admin"'));
   });
 
-  test('a_user_should_not_see_the_admin_tab', async () => {
+  test('a_user_should_not_see_the_admin_tab @AMP-1421 @AMP-1424', async () => {
     const agent = await signedInAs(USER);
 
     await agent.get('/').expect(res => expect(res.text).to.not.contain('href="/admin"'));
   });
 
-  test('a_signed_out_visitor_should_not_see_the_admin_tab', async () => {
+  test('a_signed_out_visitor_should_not_see_the_admin_tab @AMP-1424', async () => {
     await request(app)
       .get('/')
       .expect(res => expect(res.text).to.not.contain('href="/admin"'));
   });
 
-  test('an_admin_should_reach_the_admin_page', async () => {
+  test('an_admin_should_reach_the_admin_page @AMP-1424', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin').expect(res => {
@@ -49,13 +49,13 @@ describe('The admin tab', () => {
     });
   });
 
-  test('a_user_should_be_told_the_admin_page_is_not_found', async () => {
+  test('a_user_should_be_told_the_admin_page_is_not_found @AMP-1421', async () => {
     const agent = await signedInAs(USER);
 
     await agent.get('/admin').expect(res => expect(res.status).to.equal(404));
   });
 
-  test('a_signed_out_visitor_should_be_sent_to_sign_in', async () => {
+  test('a_signed_out_visitor_should_be_sent_to_sign_in @AMP-1424', async () => {
     await request(app)
       .get('/admin')
       .expect(res => {
@@ -69,7 +69,7 @@ describe('The registered users page', () => {
   beforeEach(() => stubEntra().admins.add(ADMIN.oid));
   afterEach(() => stubEntra().reset());
 
-  test('an_admin_should_see_the_registered_users', async () => {
+  test('an_admin_should_see_the_registered_users @AMP-1423', async () => {
     await signedInAs(USER);
     const agent = await signedInAs(ADMIN);
     const adminId = stubEntra().savedUsers.get(ADMIN.oid)?.id;
@@ -82,20 +82,20 @@ describe('The registered users page', () => {
     });
   });
 
-  test('admin_calls_should_carry_the_signed_in_admins_token', async () => {
+  test('admin_calls_should_carry_the_signed_in_admins_token @AMP-1460', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin/users').expect(res => expect(res.status).to.equal(200));
     expect(stubEntra().lastBackendAuthorization).to.match(/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/);
   });
 
-  test('a_user_should_be_told_the_users_page_is_not_found', async () => {
+  test('a_user_should_be_told_the_users_page_is_not_found @AMP-1423', async () => {
     const agent = await signedInAs(USER);
 
     await agent.get('/admin/users').expect(res => expect(res.status).to.equal(404));
   });
 
-  test('an_admin_should_see_one_user', async () => {
+  test('an_admin_should_see_one_user @AMP-1423', async () => {
     await signedInAs(USER);
     const agent = await signedInAs(ADMIN);
     const joeId = stubEntra().savedUsers.get(USER.oid)?.id;
@@ -107,20 +107,20 @@ describe('The registered users page', () => {
     });
   });
 
-  test('a_user_should_be_told_a_user_page_is_not_found', async () => {
+  test('a_user_should_be_told_a_user_page_is_not_found @AMP-1423', async () => {
     const agent = await signedInAs(USER);
     const joeId = stubEntra().savedUsers.get(USER.oid)?.id;
 
     await agent.get(`/admin/users/${joeId}`).expect(res => expect(res.status).to.equal(404));
   });
 
-  test('an_unknown_user_should_be_not_found', async () => {
+  test('an_unknown_user_should_be_not_found @AMP-1423', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin/users/999').expect(res => expect(res.status).to.equal(404));
   });
 
-  test('an_admin_whose_role_was_removed_in_entra_should_be_told_both_pages_are_not_found_after_a_refresh', async () => {
+  test('an_admin_whose_role_was_removed_in_entra_should_be_told_both_pages_are_not_found_after_a_refresh @AMP-1421', async () => {
     stubEntra().tokenLifetime = '60s';
     const agent = await signedInAs(ADMIN);
     const adminId = stubEntra().savedUsers.get(ADMIN.oid)?.id;
@@ -147,7 +147,7 @@ describe('The applications pages', () => {
   beforeEach(() => stubEntra().admins.add(ADMIN.oid));
   afterEach(() => stubEntra().reset());
 
-  test('an_admin_should_see_the_applications_page', async () => {
+  test('an_admin_should_see_the_applications_page @AMP-1419', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin/applications').expect(res => {
@@ -156,20 +156,20 @@ describe('The applications pages', () => {
     });
   });
 
-  test('the_admin_page_should_link_the_applications_count', async () => {
+  test('the_admin_page_should_link_the_applications_count @AMP-1419', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin').expect(res => expect(res.text).to.contain('href="/admin/applications"'));
   });
 
-  test('a_user_should_be_told_the_applications_pages_are_not_found', async () => {
+  test('a_user_should_be_told_the_applications_pages_are_not_found @AMP-1419', async () => {
     const agent = await signedInAs(USER);
 
     await agent.get('/admin/applications').expect(res => expect(res.status).to.equal(404));
     await agent.get('/admin/applications/1').expect(res => expect(res.status).to.equal(404));
   });
 
-  test('an_unknown_application_should_be_not_found', async () => {
+  test('an_unknown_application_should_be_not_found @AMP-1419', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin/applications/999').expect(res => expect(res.status).to.equal(404));
@@ -187,7 +187,7 @@ describe('The applications pages', () => {
     }
   );
 
-  test('an_admin_page_should_carry_the_build_it_is_running', async () => {
+  test('an_admin_page_should_carry_the_build_it_is_running @AMP-1477', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin').expect(res => {
@@ -196,7 +196,7 @@ describe('The applications pages', () => {
     });
   });
 
-  test('a_page_outside_admin_should_carry_no_build', async () => {
+  test('a_page_outside_admin_should_carry_no_build @AMP-1477', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/').expect(res => expect(res.text).to.not.contain('name="build:'));
@@ -207,7 +207,7 @@ describe('The production requests pages', () => {
   beforeEach(() => stubEntra().admins.add(ADMIN.oid));
   afterEach(() => stubEntra().reset());
 
-  test('an_admin_should_see_the_production_requests_page', async () => {
+  test('an_admin_should_see_the_production_requests_page @AMP-1429', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin/production-requests').expect(res => {
@@ -217,26 +217,26 @@ describe('The production requests pages', () => {
     });
   });
 
-  test('the_admin_page_should_link_the_production_requests_count', async () => {
+  test('the_admin_page_should_link_the_production_requests_count @AMP-1429', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin').expect(res => expect(res.text).to.contain('href="/admin/production-requests"'));
   });
 
-  test('a_user_should_be_told_the_production_requests_pages_are_not_found', async () => {
+  test('a_user_should_be_told_the_production_requests_pages_are_not_found @AMP-1429', async () => {
     const agent = await signedInAs(USER);
 
     await agent.get('/admin/production-requests').expect(res => expect(res.status).to.equal(404));
     await agent.get('/admin/production-requests/AMP-ABCD2345').expect(res => expect(res.status).to.equal(404));
   });
 
-  test('an_unknown_production_request_should_be_not_found', async () => {
+  test('an_unknown_production_request_should_be_not_found @AMP-1429', async () => {
     const agent = await signedInAs(ADMIN);
 
     await agent.get('/admin/production-requests/AMP-NOTHERE1').expect(res => expect(res.status).to.equal(404));
   });
 
-  test('a_signed_out_visitor_should_be_sent_to_sign_in_from_the_production_requests_page', async () => {
+  test('a_signed_out_visitor_should_be_sent_to_sign_in_from_the_production_requests_page @AMP-1429', async () => {
     await request(app)
       .get('/admin/production-requests')
       .expect(res => {

@@ -64,36 +64,40 @@ test.describe('Signed in', () => {
     await deleteTestApplication(page);
   });
 
-  test('an_application_should_be_created_listed_and_deleted', { tag: '@a11y' }, async ({ page, axeUtils }) => {
-    await page.goto('/account/applications/new');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.locator('h1')).toHaveText('Application details');
-    await axeUtils.audit();
-    await page.getByLabel('What is your application name?').fill(appName);
-    await page.getByRole('button', { name: 'Continue' }).click();
+  test(
+    'an_application_should_be_created_listed_and_deleted',
+    { tag: ['@a11y', '@AMP-1257', '@AMP-1259', '@AMP-1375'] },
+    async ({ page, axeUtils }) => {
+      await page.goto('/account/applications/new');
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('h1')).toHaveText('Application details');
+      await axeUtils.audit();
+      await page.getByLabel('What is your application name?').fill(appName);
+      await page.getByRole('button', { name: 'Continue' }).click();
 
-    await expect(page.locator('h1')).toHaveText('Choose APIs');
-    await axeUtils.audit();
-    await page.locator('input[name="apis"]').first().check();
-    await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('h1')).toHaveText('Choose APIs');
+      await axeUtils.audit();
+      await page.locator('input[name="apis"]').first().check();
+      await page.getByRole('button', { name: 'Continue' }).click();
 
-    await expect(page.locator('h1')).toHaveText('Check your answers before creating your application');
-    await axeUtils.audit();
-    await page.getByRole('button', { name: 'Create application' }).click();
+      await expect(page.locator('h1')).toHaveText('Check your answers before creating your application');
+      await axeUtils.audit();
+      await page.getByRole('button', { name: 'Create application' }).click();
 
-    await expect(page.locator('.govuk-panel__title')).toHaveText('Application created');
-    await expect(page.locator('#client-id')).not.toBeEmpty();
+      await expect(page.locator('.govuk-panel__title')).toHaveText('Application created');
+      await expect(page.locator('#client-id')).not.toBeEmpty();
 
-    await page.goto('/account/applications');
-    await expect(page.getByRole('link', { name: appName })).toBeVisible();
+      await page.goto('/account/applications');
+      await expect(page.getByRole('link', { name: appName })).toBeVisible();
 
-    await deleteTestApplication(page);
-    await expect(page.getByRole('link', { name: appName })).toHaveCount(0);
-  });
+      await deleteTestApplication(page);
+      await expect(page.getByRole('link', { name: appName })).toHaveCount(0);
+    }
+  );
 
   test(
     'an_application_should_show_its_details_and_its_slc_key_should_return_try_it_now_scenarios',
-    { tag: '@a11y' },
+    { tag: ['@a11y', '@AMP-1259', '@AMP-1306'] },
     async ({ page, axeUtils }) => {
       await createTestApplication(page, 'slc');
       await page.goto('/account/applications');
@@ -131,7 +135,7 @@ test.describe('Signed in', () => {
     }
   );
 
-  test('a_name_that_is_too_short_should_show_an_error', { tag: '@a11y' }, async ({ page, axeUtils }) => {
+  test('a_name_that_is_too_short_should_show_an_error', { tag: ['@a11y', '@AMP-1259'] }, async ({ page, axeUtils }) => {
     await page.goto('/account/applications/new/details');
     await page.getByLabel('What is your application name?').fill('Short');
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -140,7 +144,7 @@ test.describe('Signed in', () => {
     await axeUtils.audit();
   });
 
-  test('choosing_no_api_should_show_an_error', async ({ page }) => {
+  test('choosing_no_api_should_show_an_error', { tag: '@AMP-1259' }, async ({ page }) => {
     await page.goto('/account/applications/new/details');
     await page.getByLabel('What is your application name?').fill(appName);
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -151,7 +155,7 @@ test.describe('Signed in', () => {
 
   test(
     'production_credentials_should_be_requested_for_an_application',
-    { tag: '@a11y' },
+    { tag: ['@a11y', '@AMP-1260', '@AMP-1370'] },
     async ({ page, axeUtils }) => {
       await createTestApplication(page);
 
@@ -180,7 +184,7 @@ test.describe('Signed in', () => {
     }
   );
 
-  test('signing_out_should_end_the_session', async ({ page }) => {
+  test('signing_out_should_end_the_session', { tag: '@AMP-1252' }, async ({ page }) => {
     await page.goto('/account');
     await page.getByRole('button', { name: 'Sign out' }).click();
 

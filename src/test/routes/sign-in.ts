@@ -9,7 +9,7 @@ import { claimsFor, signInThroughEntra, stubEntra } from './helpers/entra';
 describe('Signing in with Entra', () => {
   afterEach(() => stubEntra().reset());
 
-  test('sign_in_should_send_the_browser_to_entra_for_a_code', async () => {
+  test('sign_in_should_send_the_browser_to_entra_for_a_code @AMP-1252', async () => {
     await request(app)
       .get('/sign-in')
       .expect(res => {
@@ -20,7 +20,7 @@ describe('Signing in with Entra', () => {
       });
   });
 
-  test('coming_back_with_a_good_code_should_sign_in_as_the_entra_user', async () => {
+  test('coming_back_with_a_good_code_should_sign_in_as_the_entra_user @AMP-1252', async () => {
     const agent = request.agent(app);
 
     await signInThroughEntra(agent, claimsFor('ada@example.com')).then(res =>
@@ -33,7 +33,7 @@ describe('Signing in with Entra', () => {
     });
   });
 
-  test('a_callback_replayed_after_use_should_be_refused', async () => {
+  test('a_callback_replayed_after_use_should_be_refused @AMP-1252', async () => {
     const agent = request.agent(app);
     const started = await agent.get('/sign-in').expect(302);
     const sentTo = new URL(started.headers.location);
@@ -50,7 +50,7 @@ describe('Signing in with Entra', () => {
       .expect(res => expect(res.status).to.equal(400));
   });
 
-  test('a_code_without_the_pkce_challenge_this_browser_sent_should_not_sign_anyone_in', async () => {
+  test('a_code_without_the_pkce_challenge_this_browser_sent_should_not_sign_anyone_in @AMP-1252', async () => {
     const agent = request.agent(app);
     const started = await agent.get('/sign-in').expect(302);
     const sentTo = new URL(started.headers.location);
@@ -60,7 +60,7 @@ describe('Signing in with Entra', () => {
     await agent.get('/account').expect(res => expect(res.headers.location).to.equal('/sign-in'));
   });
 
-  test('entra_being_unreachable_should_be_reported_as_an_outage_not_a_wrong_password', async () => {
+  test('entra_being_unreachable_should_be_reported_as_an_outage_not_a_wrong_password @AMP-1252', async () => {
     stubEntra().failTokenRequests(503);
 
     await signInThroughEntra(request.agent(app), claimsFor('ada@example.com')).then(res => {
@@ -69,7 +69,7 @@ describe('Signing in with Entra', () => {
     });
   });
 
-  test('a_token_that_cannot_be_trusted_should_not_sign_anyone_in', async () => {
+  test('a_token_that_cannot_be_trusted_should_not_sign_anyone_in @AMP-1252', async () => {
     stubEntra().answerTokenRequestsWith(claims => stubEntra().idToken(claims, 'n', { aud: 'some-other-app' }));
     const agent = request.agent(app);
 
@@ -87,7 +87,7 @@ describe('Saving the signed-in user in the backend', () => {
     stubEntra().savedUsers.clear();
   });
 
-  test('signing_in_should_save_the_user_by_oid_with_the_tokens_email_and_names', async () => {
+  test('signing_in_should_save_the_user_by_oid_with_the_tokens_email_and_names @AMP-1252', async () => {
     const claims = claimsFor('Grace@Example.com', 'Grace Hopper');
 
     await signInThroughEntra(request.agent(app), claims).then(res => expect(res.status).to.equal(302));
@@ -98,7 +98,7 @@ describe('Saving the signed-in user in the backend', () => {
     });
   });
 
-  test('signing_in_again_should_keep_the_same_backend_account', async () => {
+  test('signing_in_again_should_keep_the_same_backend_account @AMP-1252', async () => {
     const claims = claimsFor('grace@example.com');
 
     await signInThroughEntra(request.agent(app), claims);
@@ -108,7 +108,7 @@ describe('Saving the signed-in user in the backend', () => {
     expect(stubEntra().savedUsers.get(claims.oid)?.id).to.equal(first);
   });
 
-  test('a_backend_that_cannot_save_the_user_should_leave_nobody_signed_in', async () => {
+  test('a_backend_that_cannot_save_the_user_should_leave_nobody_signed_in @AMP-1252', async () => {
     stubEntra().failUserSaves(500);
     const agent = request.agent(app);
 
@@ -136,7 +136,7 @@ describe('With Entra switched off', () => {
     }
   });
 
-  test('sign_in_should_say_it_is_unavailable_rather_than_go_to_entra', async () => {
+  test('sign_in_should_say_it_is_unavailable_rather_than_go_to_entra @AMP-1252', async () => {
     await request(app)
       .get('/sign-in')
       .expect(res => {
@@ -145,14 +145,14 @@ describe('With Entra switched off', () => {
       });
   });
 
-  test('a_callback_should_not_sign_anyone_in', async () => {
+  test('a_callback_should_not_sign_anyone_in @AMP-1252', async () => {
     const agent = request.agent(app);
 
     await agent.get('/auth/callback?code=anything&state=anything').expect(res => expect(res.status).to.equal(503));
     await agent.get('/account').expect(res => expect(res.headers.location).to.equal('/sign-in'));
   });
 
-  test('sign_out_should_go_home_rather_than_to_entra', async () => {
+  test('sign_out_should_go_home_rather_than_to_entra @AMP-1252', async () => {
     await request(app)
       .post('/sign-out')
       .expect(res => {

@@ -18,6 +18,7 @@
     "test:unit": "jest",
     "test:coverage": "jest --coverage",
     "test:routes": "jest -c jest.routes.config.js",
+    "test:traceability": "node scripts/jira-traceability.mjs",
     "test:smoke": "yarn playwright test --grep '@smoke'",
     "test:e2e": "yarn playwright test --grep '@smoke|@backend' --project=chrome",
     "cichecks": "yarn install && yarn build && yarn lint && yarn test && yarn test:routes",

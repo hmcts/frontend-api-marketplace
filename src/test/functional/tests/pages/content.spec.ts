@@ -26,7 +26,7 @@ test.describe('Content pages', () => {
     );
   }
 
-  test('an_unknown_page_should_answer_404_with_the_not_found_page', async ({ page }) => {
+  test('an_unknown_page_should_answer_404_with_the_not_found_page', { tag: '@AMP-1247' }, async ({ page }) => {
     const response = await page.goto('/no-such-page');
 
     expect(response?.status()).toBe(404);
