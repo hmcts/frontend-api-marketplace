@@ -43,6 +43,11 @@ withPipeline(type, product, component) {
     loadVaultSecrets(secrets)
   }
 
+  afterAlways('test') {
+    yarnBuilder.yarn('test:traceability')
+    archiveArtifacts artifacts: 'test-results/jira-traceability.csv', allowEmptyArchive: true
+  }
+
   afterSuccess('akschartsinstall') {
     yarnBuilder.yarn('build')
   }

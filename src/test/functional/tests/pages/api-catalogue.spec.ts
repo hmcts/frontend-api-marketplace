@@ -12,7 +12,7 @@ test.describe('API catalogue', () => {
     test.skip(backend.status() !== 200, 'No backend in this environment, so the catalogue is empty');
   });
 
-  test('the_catalogue_should_list_at_least_one_api', { tag: '@smoke' }, async ({ apiCataloguePage }) => {
+  test('the_catalogue_should_list_at_least_one_api', { tag: ['@smoke', '@AMP-646'] }, async ({ apiCataloguePage }) => {
     await apiCataloguePage.goto();
     await apiCataloguePage.expectVisibleElements();
     await apiCataloguePage.expectHeadingToContainText('API catalogue');
@@ -34,14 +34,14 @@ test.describe('API catalogue', () => {
     }
   );
 
-  test('browsing_the_catalogue_should_group_apis_under_letters', async ({ apiCataloguePage }) => {
+  test('browsing_the_catalogue_should_group_apis_under_letters', { tag: '@AMP-646' }, async ({ apiCataloguePage }) => {
     await apiCataloguePage.goto();
 
     await expect(apiCataloguePage.count).toContainText(/\d+ APIs?/);
     await expect(apiCataloguePage.lettersNav).toBeVisible();
   });
 
-  test('searching_the_catalogue_should_list_only_matching_apis', async ({ apiCataloguePage }) => {
+  test('searching_the_catalogue_should_list_only_matching_apis', { tag: '@AMP-646' }, async ({ apiCataloguePage }) => {
     await apiCataloguePage.goto();
     await apiCataloguePage.search('Defendant');
 
@@ -69,33 +69,41 @@ test.describe('API catalogue', () => {
     );
   }
 
-  test('an_api_page_should_link_to_the_developer_portal_rather_than_github_pages', async ({ apiCataloguePage }) => {
-    await apiCataloguePage.goto();
-    await apiCataloguePage.openFirstApi();
+  test(
+    'an_api_page_should_link_to_the_developer_portal_rather_than_github_pages',
+    { tag: '@AMP-1389' },
+    async ({ apiCataloguePage }) => {
+      await apiCataloguePage.goto();
+      await apiCataloguePage.openFirstApi();
 
-    await expect(apiCataloguePage.page.locator('#main-content a[href*="hmcts.github.io"]')).toHaveCount(0);
-    test.skip((await apiCataloguePage.referenceLink.count()) === 0, 'No developer portal link in this environment');
-    await expect(apiCataloguePage.referenceLink).toHaveAttribute('href', /^https:\/\/.+\/api-details#api=/);
-    await expect(apiCataloguePage.referenceLink).toHaveAttribute('target', '_blank');
-    await expect(apiCataloguePage.referenceLink).toHaveAttribute('rel', /noopener/);
+      await expect(apiCataloguePage.page.locator('#main-content a[href*="hmcts.github.io"]')).toHaveCount(0);
+      test.skip((await apiCataloguePage.referenceLink.count()) === 0, 'No developer portal link in this environment');
+      await expect(apiCataloguePage.referenceLink).toHaveAttribute('href', /^https:\/\/.+\/api-details#api=/);
+      await expect(apiCataloguePage.referenceLink).toHaveAttribute('target', '_blank');
+      await expect(apiCataloguePage.referenceLink).toHaveAttribute('rel', /noopener/);
 
-    const portalHost = config.developerPortalHost;
-    if (portalHost) {
-      const href = await apiCataloguePage.referenceLink.getAttribute('href');
-      expect(new URL(href!).hostname).toBe(portalHost);
+      const portalHost = config.developerPortalHost;
+      if (portalHost) {
+        const href = await apiCataloguePage.referenceLink.getAttribute('href');
+        expect(new URL(href!).hostname).toBe(portalHost);
+      }
     }
-  });
+  );
 
-  test('an_api_page_should_explain_how_browsing_differs_from_try_it_now', async ({ apiCataloguePage }) => {
-    await apiCataloguePage.goto();
-    await apiCataloguePage.openFirstApi();
+  test(
+    'an_api_page_should_explain_how_browsing_differs_from_try_it_now',
+    { tag: '@AMP-1346' },
+    async ({ apiCataloguePage }) => {
+      await apiCataloguePage.goto();
+      await apiCataloguePage.openFirstApi();
 
-    await expect(
-      apiCataloguePage.page.getByRole('link', { name: 'how browsing differs from Try it now' })
-    ).toHaveAttribute('href', '/get-started#browse-the-catalogue');
-  });
+      await expect(
+        apiCataloguePage.page.getByRole('link', { name: 'how browsing differs from Try it now' })
+      ).toHaveAttribute('href', '/get-started#browse-the-catalogue');
+    }
+  );
 
-  test('an_api_the_catalogue_does_not_list_should_answer_404', async ({ page }) => {
+  test('an_api_the_catalogue_does_not_list_should_answer_404', { tag: '@AMP-646' }, async ({ page }) => {
     const response = await page.goto('/api-catalogue/no-such-api');
 
     expect(response?.status()).toBe(404);

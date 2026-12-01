@@ -26,7 +26,7 @@ describe('Consumer onboarding journey', () => {
   });
 
   describe('creating an account', () => {
-    test('create_a_developer_account_should_open_entra_on_its_create_account_form', async () => {
+    test('create_a_developer_account_should_open_entra_on_its_create_account_form @AMP-1252', async () => {
       const agent = newAgent();
 
       await agent.get('/register').expect(res => expect(res.headers.location).to.equal('/sign-in?prompt=create'));
@@ -37,13 +37,13 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('forgotten_your_password_should_go_to_sign_in_where_entra_offers_the_reset', async () => {
+    test('forgotten_your_password_should_go_to_sign_in_where_entra_offers_the_reset @AMP-1252', async () => {
       await request(testServer())
         .get('/forgotten-password')
         .expect(res => expect(res.headers.location).to.equal('/sign-in'));
     });
 
-    test('a_signed_in_user_asking_to_create_an_account_should_go_to_their_account', async () => {
+    test('a_signed_in_user_asking_to_create_an_account_should_go_to_their_account @AMP-1252', async () => {
       const agent = await signedInConsumer('ada@example.com');
 
       await agent.get('/register').expect(res => expect(res.headers.location).to.equal('/account'));
@@ -51,7 +51,7 @@ describe('Consumer onboarding journey', () => {
   });
 
   describe('signing in', () => {
-    test('the_first_sign_in_should_land_on_the_account_page', async () => {
+    test('the_first_sign_in_should_land_on_the_account_page @AMP-1252', async () => {
       const agent = newAgent();
 
       await signInThroughEntra(agent, claimsFor('ada@example.com')).then(res =>
@@ -65,7 +65,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('later_sign_ins_should_land_on_the_account_page_too', async () => {
+    test('later_sign_ins_should_land_on_the_account_page_too @AMP-1252', async () => {
       const agent = await signedInConsumer('ada@example.com');
       await agent.post('/sign-out').expect(302);
 
@@ -74,7 +74,7 @@ describe('Consumer onboarding journey', () => {
       );
     });
 
-    test('a_sign_in_asked_for_by_another_page_should_still_land_on_the_account_page', async () => {
+    test('a_sign_in_asked_for_by_another_page_should_still_land_on_the_account_page @AMP-1252', async () => {
       const agent = await signedInConsumer('ada@example.com');
       await agent.post('/sign-out');
 
@@ -86,7 +86,7 @@ describe('Consumer onboarding journey', () => {
       );
     });
 
-    test('cancelling_on_entra_should_leave_the_visitor_signed_out_and_say_so', async () => {
+    test('cancelling_on_entra_should_leave_the_visitor_signed_out_and_say_so @AMP-1252', async () => {
       const agent = newAgent();
       const started = await agent.get('/sign-in').expect(302);
       const state = new URL(started.headers.location).searchParams.get('state');
@@ -103,7 +103,7 @@ describe('Consumer onboarding journey', () => {
   describe('applications', () => {
     afterEach(() => stubEntra().reset());
 
-    test('creating_an_application_should_show_the_secret_once_and_mask_it_afterwards', async () => {
+    test('creating_an_application_should_show_the_secret_once_and_mask_it_afterwards @AMP-1259 @AMP-1375', async () => {
       const agent = await signedInConsumer('ada@example.com');
 
       await agent
@@ -187,7 +187,7 @@ describe('Consumer onboarding journey', () => {
         .expect(res => expect(res.text.match(/>Case tracker</g)).to.have.length(1));
     });
 
-    test('the_same_name_twice_should_be_refused_by_the_backend', async () => {
+    test('the_same_name_twice_should_be_refused_by_the_backend @AMP-1259', async () => {
       const agent = await signedInConsumer('ada@example.com');
       await createdApplication(agent, 'Case tracker');
 
@@ -200,7 +200,7 @@ describe('Consumer onboarding journey', () => {
       expect(stubEntra().marketplace.applications.size).to.equal(1);
     });
 
-    test('at_the_limit_the_journey_should_be_closed_with_the_reason', async () => {
+    test('at_the_limit_the_journey_should_be_closed_with_the_reason @AMP-1353', async () => {
       const agent = await signedInConsumer('ada@example.com');
       for (const name of ['Case tracker', 'Court lists', 'Hearing notes', 'Listing feed', 'Results viewer']) {
         await createdApplication(agent, name);
@@ -223,7 +223,7 @@ describe('Consumer onboarding journey', () => {
       expect(stubEntra().marketplace.applications.size).to.equal(5);
     });
 
-    test('access_should_be_retried_until_entra_can_assign_the_role', async () => {
+    test('access_should_be_retried_until_entra_can_assign_the_role @AMP-1268', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
       stubEntra().marketplace.roleNotAssignableFor(1);
@@ -239,7 +239,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('access_that_graph_refuses_should_say_why_and_stop', async () => {
+    test('access_that_graph_refuses_should_say_why_and_stop @AMP-1268', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
       stubEntra().marketplace.refuseRoles(500);
@@ -253,7 +253,7 @@ describe('Consumer onboarding journey', () => {
         });
     });
 
-    test('checking_access_without_javascript_should_come_back_to_the_application_with_the_outcome', async () => {
+    test('checking_access_without_javascript_should_come_back_to_the_application_with_the_outcome @AMP-1268', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
 
@@ -266,7 +266,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('an_api_that_cannot_be_subscribed_should_not_lose_the_secret', async () => {
+    test('an_api_that_cannot_be_subscribed_should_not_lose_the_secret @AMP-1375', async () => {
       const agent = await signedInConsumer('ada@example.com');
       stubEntra().marketplace.failSubscriptions(502);
 
@@ -279,7 +279,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('each_apis_instructions_should_fold_away_right_under_its_own_row', async () => {
+    test('each_apis_instructions_should_fold_away_right_under_its_own_row @AMP-1307 @AMP-1377', async () => {
       const agent = await signedInConsumer('ada@example.com');
       await agent.post('/account/applications/new/details').type('form').send({ name: 'Court tracker' });
       await agent
@@ -323,7 +323,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('viewing_an_api_should_show_the_key_from_apim_but_not_the_publisher_id', async () => {
+    test('viewing_an_api_should_show_the_key_from_apim_but_not_the_publisher_id @AMP-1259', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
       const [subscription] = [...stubEntra().marketplace.subscriptions.values()];
@@ -336,7 +336,7 @@ describe('Consumer onboarding journey', () => {
       await agent.get(`/account/applications/${id}/apis/api-not-subscribed`).expect(404);
     });
 
-    test('adding_and_removing_apis_should_say_what_changed', async () => {
+    test('adding_and_removing_apis_should_say_what_changed @AMP-1269', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
       const [original] = [...stubEntra().marketplace.subscriptions.keys()];
@@ -364,7 +364,7 @@ describe('Consumer onboarding journey', () => {
       await agent.get(`/account/applications/${id}/client-secret`).expect(404);
     });
 
-    test('deleting_should_remove_the_application_and_its_keys', async () => {
+    test('deleting_should_remove_the_application_and_its_keys @AMP-1257', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
 
@@ -382,7 +382,7 @@ describe('Consumer onboarding journey', () => {
       expect(stubEntra().marketplace.subscriptions.size).to.equal(0);
     });
 
-    test('one_user_should_not_be_able_to_see_another_users_application', async () => {
+    test('one_user_should_not_be_able_to_see_another_users_application @AMP-1257', async () => {
       const owner = await signedInConsumer('ada@example.com');
       const id = await createdApplication(owner);
       const stranger = await signedInConsumer('charles@example.com');
@@ -395,7 +395,7 @@ describe('Consumer onboarding journey', () => {
       expect((await owner.get(`/account/applications/${id}`)).status, 'the owner still has it').to.equal(200);
     });
 
-    test('a_user_the_backend_no_longer_knows_should_be_asked_to_sign_in_again', async () => {
+    test('a_user_the_backend_no_longer_knows_should_be_asked_to_sign_in_again @AMP-1514', async () => {
       const agent = await signedInConsumer('ada@example.com');
       stubEntra().savedUsers.delete(claimsFor('ada@example.com').oid);
 
@@ -405,7 +405,7 @@ describe('Consumer onboarding journey', () => {
   });
 
   describe('production credentials', () => {
-    test('a_user_with_no_applications_should_be_told_to_create_one', async () => {
+    test('a_user_with_no_applications_should_be_told_to_create_one @AMP-1260', async () => {
       const agent = await signedInConsumer('ada@example.com');
 
       await agent.get('/account/production-credentials').expect(res => {
@@ -414,7 +414,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('submitting_a_request_should_give_a_reference_that_can_be_followed', async () => {
+    test('submitting_a_request_should_give_a_reference_that_can_be_followed @AMP-1260', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
 
@@ -507,7 +507,7 @@ describe('Consumer onboarding journey', () => {
       });
     });
 
-    test('a_go_live_date_in_the_past_should_be_refused', async () => {
+    test('a_go_live_date_in_the_past_should_be_refused @AMP-1260', async () => {
       const agent = await signedInConsumer('ada@example.com');
 
       await agent
@@ -524,7 +524,7 @@ describe('Consumer onboarding journey', () => {
   });
 
   describe('what a backend call carries', () => {
-    test('a_signed_in_consumer_should_send_only_the_id_token', async () => {
+    test('a_signed_in_consumer_should_send_only_the_id_token @AMP-1514', async () => {
       const agent = await signedInConsumer('ada@example.com');
 
       await createdApplication(agent, 'Token carrier');
