@@ -38,7 +38,8 @@
         { key: { text: "Client ID" }, value: { html: '<span class="apim-credential" id="client-id">' + application.clientId + '</span>' } },
         {
           key: { text: "Client secret" },
-          value: { html: '<span class="apim-credential" id="masked-secret">' + maskedSecret + '</span><br><span class="govuk-hint">Expires ' + (application.secretExpiresAt | date) + '</span>' }
+          value: { html: '<span class="apim-credential" id="masked-secret">' + maskedSecret + '</span><br><span class="govuk-hint">Expires ' + (application.secretExpiresAt | date) + '</span>' },
+          actions: { items: [{ href: base + "/secret", text: "Regenerate", visuallyHiddenText: "client secret", attributes: { id: "regenerate-secret" } }] }
         }
       ]
     }) }}

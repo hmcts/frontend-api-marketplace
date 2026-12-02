@@ -356,12 +356,49 @@ describe('Consumer onboarding journey', () => {
       expect(stubEntra().marketplace.subscriptions.size).to.equal(1);
     });
 
-    test('the_regenerate_secret_page_should_be_gone', async () => {
+    test('regenerating_should_show_the_new_secret_once_and_leave_it_masked_afterwards', async () => {
       const agent = await signedInConsumer('ada@example.com');
       const id = await createdApplication(agent);
 
-      await agent.get(`/account/applications/${id}`).expect(res => expect(res.text).to.not.contain('Regenerate'));
-      await agent.get(`/account/applications/${id}/client-secret`).expect(404);
+      await agent
+        .get(`/account/applications/${id}/secret`)
+        .expect(res => expect(res.text).to.contain('Regenerate client secret'));
+
+      await agent
+        .post(`/account/applications/${id}/secret`)
+        .type('form')
+        .send({})
+        .expect(res => expect(res.headers.location).to.equal(`/account/applications/${id}/secret/new`));
+
+      let shown = '';
+      await agent.get(`/account/applications/${id}/secret/new`).expect(res => {
+        expect(res.text).to.contain('Client secret regenerated');
+        expect(res.text).to.contain('26 November 2028');
+        shown = /id="client-secret"[^>]*>([^<]+)</.exec(res.text)?.[1] ?? '';
+        expect(shown).to.have.length.greaterThan(10);
+      });
+
+      await agent.get(`/account/applications/${id}/secret/new`).expect(res => {
+        expect(res.text).to.contain('The client secret is no longer shown');
+        expect(res.text).to.not.contain(shown);
+      });
+
+      await agent.get(`/account/applications/${id}`).expect(res => {
+        expect(res.text).to.contain(`${shown.slice(0, 3)}****`);
+        expect(res.text).to.not.contain(shown);
+      });
+    });
+
+    test('a_regenerate_on_an_application_that_is_not_the_callers_should_be_not_found', async () => {
+      const ada = await signedInConsumer('ada@example.com');
+      const id = await createdApplication(ada);
+      const grace = await signedInConsumer('grace@example.com');
+
+      const page = await grace.get(`/account/applications/${id}/secret`);
+      const posted = await grace.post(`/account/applications/${id}/secret`).type('form').send({});
+
+      expect(page.status).to.equal(404);
+      expect(posted.status).to.equal(404);
     });
 
     test('deleting_should_remove_the_application_and_its_keys', async () => {
