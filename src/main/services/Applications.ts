@@ -295,6 +295,20 @@ export async function subscriptionKey(owner: Owner, subscription: ApiSubscriptio
   return values.primaryKey ?? '';
 }
 
+export interface RegeneratedSecret {
+  clientSecret: string;
+  secretExpiresAt: string;
+}
+
+export async function regenerateSecret(owner: Owner, application: Application): Promise<RegeneratedSecret> {
+  const regenerated = await callBackend<Partial<RegeneratedSecret>>(
+    owner,
+    { method: 'POST', url: `/applications/${encodeURIComponent(application.clientId)}/secret` },
+    30000
+  );
+  return { clientSecret: regenerated.clientSecret ?? '', secretExpiresAt: regenerated.secretExpiresAt ?? '' };
+}
+
 /** Its subscriptions first: once the registration has gone nothing would lead back to them. */
 export async function deleteApplication(owner: Owner, application: Application): Promise<void> {
   for (const subscription of application.apis) {

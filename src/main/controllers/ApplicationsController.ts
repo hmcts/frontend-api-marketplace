@@ -21,6 +21,7 @@ import {
   listApplications,
   maskSecret,
   ownerOf,
+  regenerateSecret,
   setApis,
   subscriptionKey,
   validateApis,
@@ -338,6 +339,51 @@ export default class ApplicationsController {
       logger.error(`Could not read the key for ${subscription.subscriptionName}: ${(error as Error).message}`);
     }
     res.render('applications/api', { application, subscription, subscriptionKey: key });
+  }
+
+  @route('/:id/secret')
+  @GET()
+  public async confirmRegenerate(req: AppRequest, res: Response, next: NextFunction): Promise<void> {
+    const application = await this.find(req, res, next);
+    if (!application) {
+      return;
+    }
+    res.render('applications/secret', { application, maskedSecret: maskSecret(application.secretHint) });
+  }
+
+  @route('/:id/secret')
+  @POST()
+  public async regenerate(req: AppRequest, res: Response, next: NextFunction): Promise<void> {
+    const application = await this.find(req, res, next);
+    if (!application) {
+      return;
+    }
+
+    let regenerated;
+    try {
+      regenerated = await regenerateSecret(this.owner(req), application);
+    } catch (error) {
+      this.backendFailed(req, res, error);
+      return;
+    }
+
+    req.session.regeneratedSecret = { clientId: application.clientId, ...regenerated };
+    req.session.save(() => res.redirect(`/account/applications/${application.id}/secret/new`));
+  }
+
+  /** Redirected to, so a reload never repeats the POST, and the secret is read out of the session once. */
+  @route('/:id/secret/new')
+  @GET()
+  public async newSecret(req: AppRequest, res: Response, next: NextFunction): Promise<void> {
+    const application = await this.find(req, res, next);
+    if (!application) {
+      return;
+    }
+
+    const held = req.session.regeneratedSecret;
+    delete req.session.regeneratedSecret;
+    const regenerated = held?.clientId === application.clientId ? held : undefined;
+    req.session.save(() => res.render('applications/secret-regenerated', { application, regenerated }));
   }
 
   @route('/:id/delete')

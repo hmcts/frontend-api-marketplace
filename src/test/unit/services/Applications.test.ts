@@ -14,6 +14,7 @@ import {
   maskSecret,
   maxApplicationsPerUser,
   ownerOf,
+  regenerateSecret,
   setApis,
   subscriptionKey,
   validateApis,
@@ -481,6 +482,40 @@ describe('Applications', () => {
 
       expect(request.mock.calls.map(([config]) => config.method)).toEqual(['DELETE', 'DELETE']);
       expect((await getApplication(OWNER, BACKEND_APP.clientId))?.apis).toEqual([]);
+    });
+
+    test('regenerating_should_post_to_the_secret_endpoint_and_return_the_new_one', async () => {
+      const application = await created();
+      request.mockReset();
+      answer({
+        [`POST /applications/${BACKEND_APP.clientId}/secret`]: () =>
+          ok({ clientSecret: 'Uc6Q~brand-new', secretHint: 'Uc6', secretExpiresAt: '2028-11-26T10:15:30' }),
+      });
+
+      const regenerated = await regenerateSecret(OWNER, application);
+
+      expect(regenerated).toEqual({ clientSecret: 'Uc6Q~brand-new', secretExpiresAt: '2028-11-26T10:15:30' });
+      expect(request).toHaveBeenCalledTimes(1);
+    });
+
+    test('regenerating_should_leave_the_subscription_keys_alone', async () => {
+      const application = await created();
+      request.mockReset();
+      answer({ 'POST /applications/*': () => ok({ clientSecret: 'Uc6Q~brand-new' }) });
+
+      await regenerateSecret(OWNER, application);
+
+      expect(request.mock.calls.map(([config]) => config.url)).toEqual([
+        `/applications/${BACKEND_APP.clientId}/secret`,
+      ]);
+    });
+
+    test('a_secret_the_backend_refuses_should_come_back_as_the_failure', async () => {
+      const application = await created();
+      request.mockReset();
+      answer({ 'POST /applications/*': () => refused(502, 'Entra is unreachable') });
+
+      await expect(regenerateSecret(OWNER, application)).rejects.toMatchObject({ status: 502 });
     });
 
     test('a_key_that_cannot_be_revoked_should_stop_the_delete', async () => {

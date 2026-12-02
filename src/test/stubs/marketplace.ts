@@ -283,7 +283,7 @@ export function stubMarketplace(knownUsers: () => Map<string, number>): {
     body: string,
     json: Json
   ): boolean {
-    const applicationPath = /^\/applications(?:\/([^/]+))?(\/roles)?$/.exec(path);
+    const applicationPath = /^\/applications(?:\/([^/]+))?(\/roles|\/secret)?$/.exec(path);
     if (applicationPath) {
       const user = requestingUserId?.toLowerCase();
       if (!user) {
@@ -294,7 +294,7 @@ export function stubMarketplace(knownUsers: () => Map<string, number>): {
         json(404, { error: 'Sign in again.' });
         return true;
       }
-      const [, clientId, roles] = applicationPath;
+      const [, clientId, subPath] = applicationPath;
       const owned = clientId ? applications.get(decodeURIComponent(clientId)) : undefined;
       const mine = owned?.owner === user ? owned : undefined;
 
@@ -325,7 +325,7 @@ export function stubMarketplace(knownUsers: () => Map<string, number>): {
         }
       } else if (!mine) {
         json(404, { error: `No application with client id ${clientId}.` });
-      } else if (roles && method === 'POST') {
+      } else if (subPath === '/roles' && method === 'POST') {
         if (refuseRolesWith) {
           json(refuseRolesWith, { error: 'Graph refused: AppRoleAssignment.ReadWrite.All is missing.' });
         } else if (notAssignable > 0) {
@@ -341,9 +341,18 @@ export function stubMarketplace(knownUsers: () => Map<string, number>): {
             json(204);
           }
         }
-      } else if (!roles && method === 'GET') {
+      } else if (!subPath && method === 'GET') {
         json(200, view(mine));
-      } else if (!roles && method === 'DELETE') {
+      } else if (subPath === '/secret' && method === 'POST') {
+        const replacement = `${crypto.randomBytes(2).toString('hex').slice(0, 3)}8Q~${crypto.randomBytes(30).toString('base64url').slice(0, 34)}`;
+        mine.secretHint = replacement.slice(0, 3);
+        mine.secretExpiresAt = '2028-11-26T10:15:30';
+        json(200, {
+          clientSecret: replacement,
+          secretHint: mine.secretHint,
+          secretExpiresAt: mine.secretExpiresAt,
+        });
+      } else if (!subPath && method === 'DELETE') {
         applications.delete(mine.clientId);
         json(204);
       } else {
