@@ -67,12 +67,6 @@ export async function getCatalogueApi(shortCode: string): Promise<CatalogueApiDe
     return cached.api;
   }
 
-  // Only listed APIs are fetched or cached, so a stream of made-up short codes costs nothing.
-  const listed = await getCatalogueApis();
-  if (listed.length > 0 && !listed.some(api => api.shortCode === shortCode)) {
-    return undefined;
-  }
-
   const url = `${backendUrl()}/catalogue/${encodeURIComponent(shortCode)}`;
   try {
     const response = await axios.get<CatalogueApiDetail>(url, { timeout: FETCH_TIMEOUT_MS });
@@ -80,6 +74,7 @@ export async function getCatalogueApi(shortCode: string): Promise<CatalogueApiDe
     return response.data;
   } catch (error) {
     if ((error as { response?: { status?: number } }).response?.status === 404) {
+      // Not cached: only real APIs are kept, so made-up short codes cannot grow the cache.
       return undefined;
     }
     throw new Error(`Could not read ${url}: ${error instanceof Error ? error.message : 'Unknown error'}`, {
@@ -114,7 +109,6 @@ export function paragraphsOf(text: string): string[] {
 /** Only for tests — the module-level caches otherwise leak between cases. */
 export function clearCatalogueCache(): void {
   cache = null;
-  details.clear();
   details.clear();
 }
 
