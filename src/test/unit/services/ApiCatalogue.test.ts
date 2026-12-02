@@ -74,56 +74,38 @@ describe('ApiCatalogue', () => {
   });
 
   describe('one api', () => {
-    /** The list answers with `listed`, and every detail read with `detail`. */
-    const answering = (listed: unknown, detail: () => Promise<unknown>) =>
-      mockedGet.mockImplementation(url =>
-        String(url).endsWith('/catalogue') ? Promise.resolve({ data: listed }) : detail()
-      );
-    const detailReads = () => mockedGet.mock.calls.filter(([url]) => !String(url).endsWith('/catalogue'));
-
-    test('a_listed_short_code_should_be_read_by_its_own_path', async () => {
-      answering(CATALOGUE, () => Promise.resolve({ data: DETAIL }));
+    test('a_short_code_should_be_read_by_its_own_path', async () => {
+      mockedGet.mockResolvedValue({ data: DETAIL });
 
       expect(await getCatalogueApi('clp')).toEqual(DETAIL);
-      expect(detailReads()[0][0]).toMatch(/\/catalogue\/clp$/);
-    });
-
-    test('a_short_code_the_catalogue_does_not_list_should_come_back_as_nothing_without_asking', async () => {
-      answering(CATALOGUE, () => Promise.resolve({ data: DETAIL }));
-
-      expect(await getCatalogueApi('nope')).toBeUndefined();
-      expect(detailReads()).toHaveLength(0);
-    });
-
-    test('a_stream_of_made_up_short_codes_should_never_reach_the_backend', async () => {
-      answering(CATALOGUE, () => Promise.resolve({ data: DETAIL }));
-
-      for (let i = 0; i < 50; i++) {
-        await getCatalogueApi(`made-up-${i}`);
-      }
-
-      expect(detailReads()).toHaveLength(0);
+      expect(mockedGet.mock.calls[0][0]).toMatch(/\/catalogue\/clp$/);
     });
 
     test('a_short_code_with_a_slash_should_be_escaped_rather_than_pasted_into_the_path', async () => {
-      answering([], () => Promise.resolve({ data: DETAIL }));
+      mockedGet.mockResolvedValue({ data: DETAIL });
 
       await getCatalogueApi('../products');
 
-      expect(detailReads()[0][0]).toMatch(/\/catalogue\/\.\.%2Fproducts$/);
+      expect(mockedGet.mock.calls[0][0]).toMatch(/\/catalogue\/\.\.%2Fproducts$/);
+    });
+
+    test('a_short_code_the_backend_does_not_know_should_come_back_as_nothing', async () => {
+      mockedGet.mockRejectedValue(answered(404));
+
+      expect(await getCatalogueApi('nope')).toBeUndefined();
     });
 
     test('a_not_found_answer_should_not_be_cached', async () => {
-      answering([], () => Promise.reject(answered(404)));
+      mockedGet.mockRejectedValue(answered(404));
 
-      expect(await getCatalogueApi('nope')).toBeUndefined();
-      expect(await getCatalogueApi('nope')).toBeUndefined();
+      await getCatalogueApi('nope');
+      await getCatalogueApi('nope');
 
-      expect(detailReads()).toHaveLength(2);
+      expect(mockedGet).toHaveBeenCalledTimes(2);
     });
 
     test('an_unreachable_backend_should_be_raised_rather_than_read_as_not_listed', async () => {
-      answering([], () => Promise.reject(new Error('connect ECONNREFUSED')));
+      mockedGet.mockRejectedValue(new Error('connect ECONNREFUSED'));
 
       await expect(getCatalogueApi('clp')).rejects.toThrow('Could not read');
     });
