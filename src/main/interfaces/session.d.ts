@@ -29,6 +29,12 @@ declare module 'express-session' {
     csrfToken?: string;
     /** A one-off banner for the next page rendered, then cleared. */
     notice?: { success: boolean; title: string; text: string };
+    /**
+     * A regenerated client secret, waiting for the page that shows it. Read once and cleared,
+     * so a reload gets the "no longer shown" page rather than the secret a second time. The
+     * client id is carried with it, so one application's secret cannot surface on another's page.
+     */
+    regeneratedSecret?: { clientId: string; clientSecret: string; secretExpiresAt: string };
     /** Answers collected so far by the multi-page journeys, until they are submitted. */
     applicationDraft?: ApplicationDraft;
     productionDraft?: Record<string, string | string[]>;

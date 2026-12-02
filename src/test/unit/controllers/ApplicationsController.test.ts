@@ -26,6 +26,7 @@ jest.mock('../../../main/services/Applications', () => ({
   grantAccess: jest.fn(),
   setApis: jest.fn(),
   subscriptionKey: jest.fn(),
+  regenerateSecret: jest.fn(),
   deleteApplication: jest.fn(),
 }));
 
@@ -567,6 +568,72 @@ describe('ApplicationsController', () => {
       expect(next).toHaveBeenCalled();
     });
 
+    test('the_warning_page_should_show_the_secret_it_is_about_to_replace', async () => {
+      const res = mockResponse();
+
+      await controller().confirmRegenerate(forId(), res, jest.fn());
+
+      expect(res.view).toBe('applications/secret');
+      expect(res.data).toMatchObject({ maskedSecret: 'Uc6****' });
+      expect(Applications.regenerateSecret).not.toHaveBeenCalled();
+    });
+
+    test('regenerating_should_hold_the_new_secret_for_the_page_that_shows_it', async () => {
+      Applications.regenerateSecret.mockResolvedValue({
+        clientSecret: 'Uc6Q~brand-new',
+        secretExpiresAt: '2028-11-26T10:15:30',
+      });
+      const req = forId();
+      const res = mockResponse();
+
+      await controller().regenerate(req, res, jest.fn());
+
+      expect(Applications.regenerateSecret).toHaveBeenCalledWith(OWNER, APPLICATION);
+      expect(req.session.regeneratedSecret).toEqual({
+        clientId: 'client-1',
+        clientSecret: 'Uc6Q~brand-new',
+        secretExpiresAt: '2028-11-26T10:15:30',
+      });
+      expect(res.redirected).toBe('/account/applications/client-1/secret/new');
+    });
+
+    test('a_secret_the_backend_cannot_replace_should_say_so_and_hold_nothing', async () => {
+      Applications.regenerateSecret.mockRejectedValue(new BackendError('down', 502));
+      const req = forId();
+      const res = mockResponse();
+
+      await controller().regenerate(req, res, jest.fn());
+
+      expect(res.statusCode).toBe(503);
+      expect(req.session.regeneratedSecret).toBeUndefined();
+    });
+
+    test('the_new_secret_should_be_shown_once_and_then_be_gone', async () => {
+      const held = { clientId: 'client-1', clientSecret: 'Uc6Q~brand-new', secretExpiresAt: '2028-11-26T10:15:30' };
+      const req = forId({ session: { regeneratedSecret: held } });
+
+      const first = mockResponse();
+      await controller().newSecret(req, first, jest.fn());
+      const second = mockResponse();
+      await controller().newSecret(req, second, jest.fn());
+
+      expect(first.data?.regenerated).toEqual(held);
+      expect(second.view).toBe('applications/secret-regenerated');
+      expect(second.data?.regenerated).toBeUndefined();
+    });
+
+    test('a_secret_regenerated_for_another_application_should_not_be_shown_on_this_one', async () => {
+      const req = forId({
+        session: { regeneratedSecret: { clientId: 'client-2', clientSecret: 'not-yours', secretExpiresAt: '' } },
+      });
+      const res = mockResponse();
+
+      await controller().newSecret(req, res, jest.fn());
+
+      expect(res.data?.regenerated).toBeUndefined();
+      expect(req.session.regeneratedSecret).toBeUndefined();
+    });
+
     test('deleting_should_need_the_confirmation', async () => {
       const res = mockResponse();
 
@@ -598,7 +665,18 @@ describe('ApplicationsController', () => {
 
     test('every_action_on_an_application_that_is_not_the_callers_should_be_not_found', async () => {
       Applications.getApplication.mockResolvedValue(undefined);
-      const actions = ['detail', 'access', 'editApis', 'saveEditedApis', 'api', 'confirmDelete', 'remove'] as const;
+      const actions = [
+        'detail',
+        'access',
+        'editApis',
+        'saveEditedApis',
+        'api',
+        'confirmRegenerate',
+        'regenerate',
+        'newSecret',
+        'confirmDelete',
+        'remove',
+      ] as const;
 
       for (const action of actions) {
         const next = jest.fn();
@@ -607,6 +685,7 @@ describe('ApplicationsController', () => {
       }
       expect(Applications.deleteApplication).not.toHaveBeenCalled();
       expect(Applications.grantAccess).not.toHaveBeenCalled();
+      expect(Applications.regenerateSecret).not.toHaveBeenCalled();
     });
   });
 });
