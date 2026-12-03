@@ -518,6 +518,34 @@ describe('Applications', () => {
       await expect(regenerateSecret(OWNER, application)).rejects.toMatchObject({ status: 502 });
     });
 
+    test('an_application_already_deleted_should_count_as_deleted', async () => {
+      const application = await created();
+      request.mockReset();
+      answer({
+        'DELETE /apim/subscription-keys/*': () => refused(404),
+        [`DELETE /applications/${BACKEND_APP.clientId}`]: () => refused(404),
+        'GET /applications/*': () => ok(BACKEND_APP),
+      });
+
+      await deleteApplication(OWNER, application);
+
+      expect((await getApplication(OWNER, BACKEND_APP.clientId))?.apis).toEqual([]);
+    });
+
+    test('deleting_should_allow_the_registration_delete_thirty_seconds', async () => {
+      const application = await created();
+      request.mockReset();
+      answer({
+        'DELETE /apim/subscription-keys/*': () => ok(),
+        [`DELETE /applications/${BACKEND_APP.clientId}`]: () => ok(),
+      });
+
+      await deleteApplication(OWNER, application);
+
+      const registrationDelete = request.mock.calls.find(([config]) => config.url?.startsWith('/applications/'));
+      expect(registrationDelete?.[0].timeout).toBe(30000);
+    });
+
     test('a_key_that_cannot_be_revoked_should_stop_the_delete', async () => {
       const application = await created();
       request.mockReset();

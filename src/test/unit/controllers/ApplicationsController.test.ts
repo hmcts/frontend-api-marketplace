@@ -663,6 +663,30 @@ describe('ApplicationsController', () => {
       expect(res.statusCode).toBe(503);
     });
 
+    test('a_delete_that_fails_but_left_the_application_gone_should_say_it_was_deleted', async () => {
+      Applications.getApplication.mockResolvedValueOnce(APPLICATION).mockResolvedValueOnce(undefined);
+      Applications.deleteApplication.mockRejectedValue(new BackendError('timeout'));
+      const res = mockResponse();
+      const req = forId({ body: { confirm: 'yes' } });
+
+      await controller().remove(req, res, jest.fn());
+
+      expect(req.session.notice?.text).toContain('Case Viewer has been deleted');
+      expect(res.redirected).toBe('/account/applications');
+    });
+
+    test('a_delete_that_fails_when_the_application_cannot_be_checked_should_say_so', async () => {
+      Applications.getApplication
+        .mockResolvedValueOnce(APPLICATION)
+        .mockRejectedValueOnce(new BackendError('down', 502));
+      Applications.deleteApplication.mockRejectedValue(new BackendError('timeout'));
+      const res = mockResponse();
+
+      await controller().remove(forId({ body: { confirm: 'yes' } }), res, jest.fn());
+
+      expect(res.statusCode).toBe(503);
+    });
+
     test('every_action_on_an_application_that_is_not_the_callers_should_be_not_found', async () => {
       Applications.getApplication.mockResolvedValue(undefined);
       const actions = [

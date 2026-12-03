@@ -25,7 +25,7 @@
     <form method="post" action="/account/applications/{{ application.id }}/apis" novalidate>
       {{ csrfField() }}
       {% include "applications/api-checkboxes.njk" %}
-      {{ govukButton({ text: "Save changes", attributes: { id: "save-apis" } }) }}
+      {{ govukButton({ text: "Save changes", preventDoubleClick: true, attributes: { id: "save-apis" } }) }}
       <p class="govuk-body"><a class="govuk-link" href="/account/applications/{{ application.id }}">Cancel</a></p>
     </form>
   </div>

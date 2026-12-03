@@ -26,7 +26,7 @@
       {{ csrfField() }}
       <input type="hidden" name="confirm" value="yes">
       <div class="govuk-button-group">
-        {{ govukButton({ text: "Yes, delete application", classes: "govuk-button--warning", attributes: { id: "confirm-delete" } }) }}
+        {{ govukButton({ text: "Yes, delete application", classes: "govuk-button--warning", preventDoubleClick: true, attributes: { id: "confirm-delete" } }) }}
         <a class="govuk-link" href="/account/applications/{{ application.id }}">No, keep it</a>
       </div>
     </form>
