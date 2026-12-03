@@ -8,7 +8,7 @@ import { AMP_ADMIN } from '../services/AdminRole';
 import { EntraClaims, ExchangedTokens, exchangeCodeForTokens, expiryOf, verifiedClaims } from '../services/Entra';
 import { EntraUser, saveEntraUser } from '../services/EntraUsers';
 import { toSignedInUser } from '../services/Profiles';
-import { recordSignInFailure } from '../services/SecurityEvents';
+import { recordSignInFailure, recordSignInSuccess } from '../services/SecurityEvents';
 
 import { SignInProblem, short, signInProblem } from './SignInController';
 
@@ -116,6 +116,7 @@ export function startSession(
     req.session.idToken = tokens.idToken;
     req.session.refreshToken = tokens.refreshToken;
     req.session.idTokenExpiresAt = expiryOf(tokens.idToken);
+    recordSignInSuccess(claims.roles?.includes(AMP_ADMIN) ? 'admin' : 'consumer');
     // Every sign in lands on the account page, whichever page asked for it.
     req.session.save(() => res.redirect('/account'));
   });

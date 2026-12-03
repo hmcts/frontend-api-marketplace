@@ -1,5 +1,10 @@
 import { setAppInsightsClient } from '../../../main/modules/logging';
-import { SIGN_IN_FAILURES_METRIC, recordSignInFailure } from '../../../main/services/SecurityEvents';
+import {
+  SIGN_IN_FAILURES_METRIC,
+  SIGN_IN_SUCCESSES_METRIC,
+  recordSignInFailure,
+  recordSignInSuccess,
+} from '../../../main/services/SecurityEvents';
 
 const add = jest.fn();
 const createCounter = jest.fn(() => ({ add }));
@@ -48,5 +53,21 @@ describe('SecurityEvents', () => {
     });
 
     expect(() => recordSignInFailure('cancelled')).not.toThrow();
+  });
+
+  test('a_successful_sign_in_should_count_once_by_role', () => {
+    recordSignInSuccess('admin');
+
+    expect(createCounter).toHaveBeenCalledWith(SIGN_IN_SUCCESSES_METRIC, expect.anything());
+    expect(SIGN_IN_SUCCESSES_METRIC).toBe('amp.sign_in.successes');
+    expect(add).toHaveBeenCalledWith(1, { role: 'admin' });
+  });
+
+  test('a_success_that_cannot_be_recorded_should_not_throw', () => {
+    add.mockImplementationOnce(() => {
+      throw new Error('exporter down');
+    });
+
+    expect(() => recordSignInSuccess('consumer')).not.toThrow();
   });
 });
