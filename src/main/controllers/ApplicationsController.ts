@@ -412,8 +412,11 @@ export default class ApplicationsController {
     try {
       await deleteApplication(this.owner(req), application);
     } catch (error) {
-      this.backendFailed(req, res, error);
-      return;
+      if (!(await this.isGone(req, application))) {
+        this.backendFailed(req, res, error);
+        return;
+      }
+      logger.warn(`Delete of ${application.clientId} failed but the application is gone: ${(error as Error).message}`);
     }
     req.session.notice = {
       success: true,
@@ -463,6 +466,15 @@ export default class ApplicationsController {
   private sendBackAtLimit(req: AppRequest, res: Response, text: string): void {
     req.session.notice = { success: false, title: 'Important', text };
     req.session.save(() => res.redirect('/account/applications'));
+  }
+
+  /** Whether a delete that reported a failure took effect anyway, as when the request was sent twice. */
+  private async isGone(req: AppRequest, application: Application): Promise<boolean> {
+    try {
+      return (await getApplication(this.owner(req), application.clientId)) === undefined;
+    } catch {
+      return false;
+    }
   }
 
   private backendFailed(req: AppRequest, res: Response, error: unknown): void {

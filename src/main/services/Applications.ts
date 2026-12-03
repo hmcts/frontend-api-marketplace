@@ -309,12 +309,24 @@ export async function regenerateSecret(owner: Owner, application: Application): 
   return { clientSecret: regenerated.clientSecret ?? '', secretExpiresAt: regenerated.secretExpiresAt ?? '' };
 }
 
-/** Its subscriptions first: once the registration has gone nothing would lead back to them. */
+/** Removing the keys and the Entra registration can take longer than other calls. */
+const DELETE_TIMEOUT_MS = 30000;
+
+/**
+ * Its subscriptions first: once the registration has gone nothing would lead back to them.
+ * An application that is already gone counts as deleted, so a repeated request ends the same way.
+ */
 export async function deleteApplication(owner: Owner, application: Application): Promise<void> {
   for (const subscription of application.apis) {
     await revoke(owner, subscription.subscriptionName);
   }
-  await callBackend(owner, { method: 'DELETE', url: `/applications/${encodeURIComponent(application.clientId)}` });
+  await ignoringNotFound(() =>
+    callBackend(
+      owner,
+      { method: 'DELETE', url: `/applications/${encodeURIComponent(application.clientId)}` },
+      DELETE_TIMEOUT_MS
+    )
+  );
   await dataStore().delete(linksKey(application.clientId));
 }
 
@@ -357,11 +369,17 @@ async function revokeRole(owner: Owner, clientId: string, shortCode: string): Pr
 }
 
 async function revoke(owner: Owner, subscriptionName: string): Promise<void> {
-  try {
-    await callBackend(owner, {
+  await ignoringNotFound(() =>
+    callBackend(owner, {
       method: 'DELETE',
       url: `/apim/subscription-keys/${encodeURIComponent(subscriptionName)}`,
-    });
+    })
+  );
+}
+
+async function ignoringNotFound(call: () => Promise<unknown>): Promise<void> {
+  try {
+    await call();
   } catch (error) {
     if (!(error instanceof BackendError && error.status === 404)) {
       throw error;
