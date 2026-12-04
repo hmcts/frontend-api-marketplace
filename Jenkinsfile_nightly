@@ -95,7 +95,9 @@ withNightlyPipeline(type, product, component) {
       urlExclusions: "-config globalexcludeurl.url_list.url\\(1\\).regex='^https?:\\/\\/.*\\/(sign-in|sign-out|auth\\/callback).*\$' " +
         "-config globalexcludeurl.url_list.url\\(1\\).enabled=true " +
         "-config globalexcludeurl.url_list.url\\(2\\).regex='^https?:\\/\\/.*\\/api-catalogue\\/(?!(slc|rcc)\$).+\$' " +
-        "-config globalexcludeurl.url_list.url\\(2\\).enabled=true"
+        "-config globalexcludeurl.url_list.url\\(2\\).enabled=true " +
+        "-config globalexcludeurl.url_list.url\\(3\\).regex='^https?:\\/\\/.*\\/assets\\/rebrand\\/.*\$' " +
+        "-config globalexcludeurl.url_list.url\\(3\\).enabled=true"
     )
   }
 }
