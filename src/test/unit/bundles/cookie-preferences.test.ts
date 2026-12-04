@@ -48,10 +48,6 @@ describe('cookie-preferences bundle', () => {
             categoryName: 'analytics',
             cookies: expect.arrayContaining(['_ga', '_gid', '_gat_UA-', '_gat']),
           }),
-          expect.objectContaining({
-            categoryName: 'apm',
-            cookies: expect.arrayContaining(['dtCookie', 'dtLatC', 'dtPC', 'dtSa', 'rxVisitor', 'rxvt']),
-          }),
         ]),
       })
     );
@@ -104,57 +100,30 @@ describe('cookie-preferences bundle', () => {
     ]);
   });
 
-  test('UserPreferencesSaved enables Dynatrace when apm is on', () => {
+  test('UserPreferencesSaved records the saved preferences in the data layer', () => {
     const manager = setupModule();
     const handler = getHandler(manager, 'UserPreferencesSaved');
     const dataLayer: { event: string; cookiePreferences: Record<string, string> }[] = [];
-    const dtrum = {
-      enable: jest.fn(),
-      enableSessionReplay: jest.fn(),
-      disable: jest.fn(),
-      disableSessionReplay: jest.fn(),
-    };
 
-    (global as { window: unknown }).window = { dataLayer, dtrum };
+    (global as { window: unknown }).window = { dataLayer };
 
-    handler({ apm: 'on' });
+    handler({ analytics: 'on' });
 
     expect(dataLayer).toEqual([
       {
         event: 'Cookie Preferences',
-        cookiePreferences: { apm: 'on' },
+        cookiePreferences: { analytics: 'on' },
       },
     ]);
-    expect(dtrum.enable).toHaveBeenCalled();
-    expect(dtrum.enableSessionReplay).toHaveBeenCalled();
-    expect(dtrum.disable).not.toHaveBeenCalled();
-    expect(dtrum.disableSessionReplay).not.toHaveBeenCalled();
   });
 
-  test('UserPreferencesSaved disables Dynatrace when apm is off', () => {
+  test('offers no performance monitoring cookie category', () => {
     const manager = setupModule();
-    const handler = getHandler(manager, 'UserPreferencesSaved');
-    const dataLayer: { event: string; cookiePreferences: Record<string, string> }[] = [];
-    const dtrum = {
-      enable: jest.fn(),
-      enableSessionReplay: jest.fn(),
-      disable: jest.fn(),
-      disableSessionReplay: jest.fn(),
-    };
+    const config = manager.init.mock.calls[0][0];
 
-    (global as { window: unknown }).window = { dataLayer, dtrum };
-
-    handler({ apm: 'off' });
-
-    expect(dataLayer).toEqual([
-      {
-        event: 'Cookie Preferences',
-        cookiePreferences: { apm: 'off' },
-      },
+    expect(config.cookieManifest.map((category: { categoryName: string }) => category.categoryName)).toEqual([
+      'essential',
+      'analytics',
     ]);
-    expect(dtrum.disable).toHaveBeenCalled();
-    expect(dtrum.disableSessionReplay).toHaveBeenCalled();
-    expect(dtrum.enable).not.toHaveBeenCalled();
-    expect(dtrum.enableSessionReplay).not.toHaveBeenCalled();
   });
 });
