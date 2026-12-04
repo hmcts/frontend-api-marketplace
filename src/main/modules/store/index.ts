@@ -103,6 +103,18 @@ export function useDataStore(store: DataStore): void {
  * sessions are there: more than one replica serves this service, and memory is per
  * replica.
  */
+const redisClients = new Map<string, { isReady: boolean }>();
+
+/** Records a Redis client so readiness can report whether the web can reach Redis. */
+export function trackRedisClient(name: string, client: { isReady: boolean }): void {
+  redisClients.set(name, client);
+}
+
+/** True when every Redis client is connected, and when none is configured, as the web then runs on memory. */
+export function redisReady(): boolean {
+  return [...redisClients.values()].every(client => client.isReady);
+}
+
 /**
  * Azure Cache for Redis closes a connection that has been idle for 10 minutes, which the client
  * reports as "Socket closed unexpectedly" before reconnecting, failing any request caught in between.
@@ -116,6 +128,7 @@ export function configureDataStore(redis: RedisOptions): void {
 
   if (!host) {
     logger.info('No REDIS_HOST configured, holding marketplace records in memory for this process only');
+    redisClients.delete('records');
     current = new MemoryStore();
     return;
   }
@@ -133,6 +146,7 @@ export function configureDataStore(redis: RedisOptions): void {
 
   client.on('error', error => logger.error(`Redis connection error: ${error.message}`));
   client.connect().catch(error => logger.error(`Could not connect to Redis at ${host}: ${error.message}`));
+  trackRedisClient('records', client);
 
   current = new RedisStore({
     get: storeKey => client.get(storeKey),

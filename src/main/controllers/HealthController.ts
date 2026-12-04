@@ -2,6 +2,7 @@ import { GET, route } from 'awilix-express';
 import { Request, Response } from 'express';
 
 import { app as myApp } from '../app';
+import { redisReady } from '../modules/store';
 
 const healthcheck = require('@hmcts/nodejs-healthcheck');
 const outputs = require('@hmcts/nodejs-healthcheck/healthcheck/outputs');
@@ -14,6 +15,8 @@ export default class HealthController {
       shutdownCheck: healthcheck.raw(() => {
         return this.shutdownCheck() ? healthcheck.down() : healthcheck.up();
       }),
+      // Only the web's own Redis: CNP readiness excludes shared components and the team's other APIs.
+      redis: healthcheck.raw(() => (redisReady() ? healthcheck.up() : healthcheck.down())),
     },
   };
 
