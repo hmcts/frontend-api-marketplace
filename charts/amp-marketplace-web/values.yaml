@@ -10,7 +10,7 @@ nodejs:
   # any replica can serve a signed-in user.
   autoscaling:
     enabled: false
-  image: 'hmctsprod.azurecr.io/amp/marketplace-web:prod-36e9adb-20261204111729'
+  image: 'hmctsprod.azurecr.io/amp/marketplace-web:latest'
   ingressHost: amp-marketplace-web.{{ .Values.global.environment }}.platform.hmcts.net
   # AMP-1031: App Insights is stubbed for initial onboarding — there is no
   # azurerm_application_insights resource for the amp product yet, and the
