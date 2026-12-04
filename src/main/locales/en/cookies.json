@@ -38,7 +38,26 @@
     "gatDescription": "Used to throttle request rate",
     "gatDuration": "1 minute"
   },
+  "apm": {
+    "header": "4. To measure application performance",
+    "p1": "We use Dynatrace Software Intelligence Platform to provide an Application Performance Monitoring Service to collect information about how you use HMCTS services. We do this to monitor HMCTS services in order to resolve issues within our services as well as collect data on how our services can be improved. HMCTS store information about:",
+    "bullets": ["Site performance", "Website usage", "User behaviour"],
+    "p2": "Information is presented within the Application Performance Monitoring service for the purposes detailed above. We do not use or share the information for any other purpose. We do not allow Dynatrace to use or share the information for any other purposes.",
+    "dtCookieDescription": "Tracks a visit across multiple request",
+    "dtCookieDuration": "Session end",
+    "dtLatCDescription": "Measures server latency for performance monitoring",
+    "dtLatCDuration": "Session end",
+    "dtPCDescription": "Required to identify proper endpoints for beacon transmission; includes session ID for correlation",
+    "dtPCDuration": "Session end",
+    "dtSaDescription": "Intermediate store for page-spanning actions",
+    "dtSaDuration": "Session end",
+    "rxVisitorDescription": "Visitor ID to correlate sessions",
+    "rxVisitorDuration": "1 year",
+    "rxvtDescription": "Session timeout",
+    "rxvtDuration": "Session end"
+  },
   "optionsHeader1": "Allow cookies that measure website use?",
+  "optionsHeader2": "Allow cookies that measure website application performance monitoring?",
   "analyticsCookieOptions": [
     {
       "value": "on",
@@ -47,6 +66,16 @@
     {
       "value": "off",
       "text": "Do not use cookies that measure my website use"
+    }
+  ],
+  "performanceCookieOptions": [
+    {
+      "value": "on",
+      "text": "Use cookies that measure website application performance monitoring"
+    },
+    {
+      "value": "off",
+      "text": "Do not cookies that measure website application performance monitoring"
     }
   ],
   "saveText": "Save"
