@@ -7,7 +7,7 @@ import { createClient } from 'redis';
 
 import { AppRequest } from '../../interfaces/AppRequest';
 import { Logger } from '../logging';
-import { REDIS_CONNECT_TIMEOUT_MS, REDIS_PING_INTERVAL_MS } from '../store';
+import { REDIS_CONNECT_TIMEOUT_MS, REDIS_PING_INTERVAL_MS, trackRedisClient } from '../store';
 
 const logger = Logger.getLogger('session');
 
@@ -69,6 +69,7 @@ export class Session {
     client.on('ready', () => logger.info(`Sessions held in Redis at ${host}:${port}`));
 
     client.connect().catch(error => logger.error(`Could not connect to Redis at ${host}: ${error.message}`));
+    trackRedisClient('sessions', client);
 
     return new RedisStore({ client, prefix: 'apim-marketplace-web:' });
   }

@@ -22,6 +22,8 @@ jest.mock('@hmcts/nodejs-healthcheck', () => healthcheck);
 jest.mock('@hmcts/nodejs-healthcheck/healthcheck/routes', () => healthRoutes);
 jest.mock('@hmcts/nodejs-healthcheck/healthcheck/outputs', () => outputs);
 jest.mock('../../../main/app', () => ({ app: { locals: { shutdown: false } } }));
+const redisReady = jest.fn(() => true);
+jest.mock('../../../main/modules/store', () => ({ redisReady: () => redisReady() }));
 
 import HealthController from '../../../main/controllers/HealthController';
 
@@ -76,4 +78,29 @@ describe('HealthController', () => {
     assert.calledWithMatch(checkReadinessMock, match.object);
     assert.calledWith(readinessHandler, request, response);
   });
+
+  test('readiness_should_be_up_while_redis_is_connected', () => {
+    redisReady.mockReturnValue(true);
+    const checks = readinessChecks();
+
+    expect(checks.redis()).toEqual({ status: 'UP' });
+  });
+
+  test('readiness_should_be_down_while_redis_is_unreachable', () => {
+    redisReady.mockReturnValue(false);
+    const checks = readinessChecks();
+
+    expect(checks.redis()).toEqual({ status: 'DOWN' });
+  });
+
+  test('readiness_should_check_only_the_webs_own_dependencies_not_the_backend', () => {
+    expect(Object.keys(readinessChecks()).sort()).toEqual(['redis', 'shutdownCheck']);
+  });
 });
+
+function readinessChecks(): Record<string, () => unknown> {
+  const controller = new HealthController() as unknown as {
+    healthCheckConfig: { readinessChecks: Record<string, () => unknown> };
+  };
+  return controller.healthCheckConfig.readinessChecks;
+}

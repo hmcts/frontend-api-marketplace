@@ -1,6 +1,6 @@
 import { createClient } from 'redis';
 
-import { MemoryStore, RedisStore, configureDataStore } from '../../../main/modules/store';
+import { MemoryStore, RedisStore, configureDataStore, redisReady, trackRedisClient } from '../../../main/modules/store';
 
 jest.mock('redis', () => ({
   createClient: jest.fn(() => ({ on: jest.fn(), connect: jest.fn().mockResolvedValue(undefined) })),
@@ -79,5 +79,33 @@ describe('configureDataStore', () => {
       disableOfflineQueue: true,
       socket: { connectTimeout: 5_000 },
     });
+  });
+});
+
+describe('redisReady', () => {
+  test('without_redis_the_web_runs_on_memory_so_it_should_count_as_ready', () => {
+    configureDataStore({ host: '', port: '', key: '', tls: false });
+    trackRedisClient('sessions', { isReady: true });
+
+    expect(redisReady()).toBe(true);
+  });
+
+  test('it_should_follow_whether_the_records_client_is_connected', () => {
+    const client = { on: jest.fn(), connect: jest.fn().mockResolvedValue(undefined), isReady: false };
+    jest.mocked(createClient).mockReturnValueOnce(client as never);
+    trackRedisClient('sessions', { isReady: true });
+
+    configureDataStore({ host: 'redis', port: '6379', key: '', tls: false });
+    expect(redisReady()).toBe(false);
+
+    client.isReady = true;
+    expect(redisReady()).toBe(true);
+  });
+
+  test('a_disconnected_session_client_should_make_it_not_ready', () => {
+    configureDataStore({ host: '', port: '', key: '', tls: false });
+    trackRedisClient('sessions', { isReady: false });
+
+    expect(redisReady()).toBe(false);
   });
 });
